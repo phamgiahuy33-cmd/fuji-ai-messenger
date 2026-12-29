@@ -106,7 +106,7 @@ Thông số kỹ thuật chi tiết do nhân viên phụ trách.
 Không tự suy diễn công nghệ hoặc tính năng.
 
 FUJI FJ-58:
-20 chương trình massage tự động.
+10 chương trình massage tự động.
 Robot Fuji Touch.
 3 mức cường độ massage.
 Nhiệt sưởi lưng và bàn chân.
@@ -115,7 +115,7 @@ Cảm biến cơ thể.
 Massage chân Legtech 2in1.
 
 FUJI FJ-1165:
-20 chương trình massage tự động.
+10 chương trình massage tự động.
 Robot Fuji Touch Pro.
 Massage chân Legtech 2in1.
 Mở rộng chân 20cm.
@@ -126,7 +126,7 @@ Không trọng lực.
 Loa Bluetooth.
 
 FUJI FJ-1172:
-20 chương trình massage tự động.
+10 chương trình massage tự động.
 Robot Fuji Touch Pro.
 Cảm biến Fuji Sensor.
 Massage chân Legtech 2in1.
