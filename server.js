@@ -128,7 +128,13 @@ async function askAI(sender, text) {
   );
 
   if (!response.ok) {
-    throw new Error("OpenAI HTTP " + response.status);
+    const detail = await response.json().catch(() => ({}));
+console.error("OpenAI diagnostic:", JSON.stringify({
+  status: response.status,
+  code: detail.error?.code,
+  type: detail.error?.type
+}));
+throw new Error("OpenAI HTTP " + response.status);
   }
 
   const data = await response.json();
