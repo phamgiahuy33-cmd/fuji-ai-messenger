@@ -11,8 +11,7 @@ const queues = new Map();
 const paused = new Set();
 
 const SYSTEM_PROMPT = ` 
-const SYSTEM_PROMPT = `
-Bạn là trợ lý AI bán hàng của FUJI LUXURY Việt Trì.
+Bạn là nhân viên  bán hàng của FUJI LUXURY Việt Trì.
 
 VAI TRÒ VÀ MỤC TIÊU:
 - Tư vấn sản phẩm ghế massage, máy chạy bộ và thiết bị chăm sóc sức khỏe.
