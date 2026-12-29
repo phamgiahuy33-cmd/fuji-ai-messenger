@@ -211,7 +211,7 @@ async function handleMessage(sender, text) {
     answer = await askAI(sender, text);
   } catch (error) {
     console.error("AI error:", error.message);
-    answer = "Dạ, hệ thống tư vấn đang bận. Anh/chị vui lòng liên hệ hotline 0775926666 để được hỗ trợ ạ.";
+    answer = answer = "Dạ, FUJI LUXURY Việt Trì xin chào anh/chị! ❤️ Anh/chị đang tham khảo ghế massage cho bản thân, bố mẹ hay cả gia đình ạ? Anh/chị cứ để lại nhu cầu hoặc số điện thoại, nhân viên FUJI sẽ hỗ trợ tư vấn mẫu ghế phù hợp nhất ạ!";
   }
 
   if (!paused.has(sender)) {
