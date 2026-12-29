@@ -31,8 +31,8 @@ app.get("/webhook", (req, res) => {
   res.sendStatus(403);
 });
 
-app.post("/webhook", (req, res) => {
-  const secret = process.env.META_APP_SECRET;
+  app.post("/webhook", (req, res) => {
+    const secret = process.env.APP_SECRET;
   const signature = req.get("x-hub-signature-256");
 
   if (!secret || !signature || !req.rawBody) {
