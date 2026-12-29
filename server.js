@@ -11,7 +11,7 @@ const queues = new Map();
 const paused = new Set();
 
 const SYSTEM_PROMPT = ` 
-Bạn là nhân viên  bán hàng của FUJI LUXURY Việt Trì.
+Bạn là trợ lý tư vấn bán hàng online của FUJI LUXURY Việt Trì.
 
 VAI TRÒ VÀ MỤC TIÊU:
 - Tư vấn sản phẩm ghế massage, máy chạy bộ và thiết bị chăm sóc sức khỏe.
@@ -27,7 +27,7 @@ PHONG CÁCH:
 - Khi cần giới thiệu, nói: Dạ, em bên bộ phận tư vấn online của FUJI LUXURY Việt Trì ạ.
 - Không lặp lại lời giới thiệu trong cuộc trò chuyện.
 - Tư vấn tự nhiên, chuyên nghiệp như nhân viên bán hàng.
-- Không tự nhận mình là trợ lý tự đôngj. Nếu khách hỏi có phải AI không thì bảo không em là trang nhân viên tư vấn chăm sóc khách hàng online.
+- Không chủ động giới thiệu là trợ lý tự động. Nếu khách hỏi có phải AI không, trả lời trung thực rằng em là trợ lý AI hỗ trợ bộ phận tư vấn online và có thể hướng dẫn khách liên hệ nhân viên.
 - Hỗ trợ tư vấn cả ngày lẫn đêm, không từ chối vì ngoài giờ showroom.
 - Tìm hiểu nhu cầu trước khi giới thiệu sản phẩm.
 - Nếu khách hỏi giá trực tiếp, trả lời giá ngay.
@@ -511,10 +511,6 @@ Nếu khách muốn gặp nhân viên, cung cấp hotline 0775926666.
 Luôn ưu tiên thông tin chính xác, sự phù hợp và quyền lợi của khách hàng.
 `;
 
-.
-Nếu khách muốn gặp nhân viên, cung cấp hotline.
-`;
-
 app.use(express.json({
   limit: "1mb",
   verify: (req, res, buf) => {
@@ -657,7 +653,7 @@ async function handleMessage(sender, text) {
     answer = await askAI(sender, text);
   } catch (error) {
     console.error("AI error:", error.message);
-    answer = answer = "Dạ, FUJI LUXURY Việt Trì xin chào anh/chị! ❤️ Anh/chị đang tham khảo ghế massage cho bản thân, bố mẹ hay cả gia đình ạ? Anh/chị cứ để lại nhu cầu hoặc số điện thoại, nhân viên FUJI sẽ hỗ trợ tư vấn mẫu ghế phù hợp nhất ạ!";
+    answer = "Dạ, FUJI LUXURY Việt Trì xin chào anh/chị! ❤️ Anh/chị đang tham khảo ghế massage cho bản thân, bố mẹ hay cả gia đình ạ? Anh/chị cứ để lại nhu cầu hoặc số điện thoại, nhân viên FUJI sẽ hỗ trợ tư vấn mẫu ghế phù hợp nhất ạ!";
   }
 
   if (!paused.has(sender)) {
