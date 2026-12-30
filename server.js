@@ -13,7 +13,7 @@ const paused = new Set();
 const staffUntil = new Map();
 const sentPhotos = new Map();
 const ownApp = "2089764308319976";
-const photoCommits = [["989", "6bc3951ac79f69c03781254fd42177bb3570479a"], ["FJ-998", "a6e0b97407861544bb56bdf13750f716abdf5f68"], ["GIFT", "cd01f307a070bf840c8b1e575d057b70773f91d6"], ["SONIC WAVE", "85666a22adea63e3dd612c0ab9f6c62dd7cf931e"], ["QUANTUM", "2c1155c94e65b0d631a0823dc2d84ad4162a3577"], ["FJ-1165", "64c49dd2bbfb444697a03121b535b4459d56e361"], ["FJ-1172", "ca44079046a6e5ea393dde02a4d26ce06385c722"], ["KASHIMA", "f6be47957e3ec6fb4edb77e96b32d086532fc66e"], ["MASTER PLUS", "4b3fe57746799daa91132ed796efb2488ac916b9"], ["SAYURI", "3d22454d4eab6010ef14f905dee9248f2a1a48a0"], ["EMPIRE", "4c6f9d14783135aa6465927ab1295b0b6bb78354"], ["LUXURY", "c0a48379af2d57c6c0e6f6bbd75157483270b737"], ["M22 PLUS", "055bc2d0d20375c66957265515b3471fb83478d6"], ["FJ-35", "28372879b82091cef6227d229bb731ed4df96ecf"], ["FJ-58", "6fa36d65339e79a01bde5de33470a9d9b3e2209b"], ["M19", "2fb61768854ea078f2a59b5a99c9ca662b26d87a"], ["SONIC WAVE", "a87193305ebabb7fbb06ec7e63e82180d42a6157"], ["TAMA", "cf0aa8297da559a37001ec51ef34e63f1b0dec87"]];
+const photoCommits = [["EMPIRE", "4c6f9d14783135aa6465927ab1295b0b6bb78354"], ["989", "6bc3951ac79f69c03781254fd42177bb3570479a"], ["FJ-998", "a6e0b97407861544bb56bdf13750f716abdf5f68"], ["GIFT", "cd01f307a070bf840c8b1e575d057b70773f91d6"], ["SONIC WAVE", "85666a22adea63e3dd612c0ab9f6c62dd7cf931e"], ["QUANTUM", "2c1155c94e65b0d631a0823dc2d84ad4162a3577"], ["FJ-1165", "64c49dd2bbfb444697a03121b535b4459d56e361"], ["FJ-1172", "ca44079046a6e5ea393dde02a4d26ce06385c722"], ["KASHIMA", "f6be47957e3ec6fb4edb77e96b32d086532fc66e"], ["MASTER PLUS", "4b3fe57746799daa91132ed796efb2488ac916b9"], ["SAYURI", "3d22454d4eab6010ef14f905dee9248f2a1a48a0"], ["LUXURY", "c0a48379af2d57c6c0e6f6bbd75157483270b737"], ["M22 PLUS", "055bc2d0d20375c66957265515b3471fb83478d6"], ["FJ-35", "28372879b82091cef6227d229bb731ed4df96ecf"], ["FJ-58", "6fa36d65339e79a01bde5de33470a9d9b3e2209b"], ["M19", "2fb61768854ea078f2a59b5a99c9ca662b26d87a"], ["SONIC WAVE", "a87193305ebabb7fbb06ec7e63e82180d42a6157"], ["TAMA", "cf0aa8297da559a37001ec51ef34e63f1b0dec87"]];
 const repo = "phamgiahuy33-cmd/fuji-product-images";
 const photos = new Map();
 function addPhoto(model, path, revision, hash) {
@@ -40,7 +40,26 @@ function loadPhotos() {
   return loading;
 }
 function blocked(id) { return paused.has(id) || (staffUntil.get(id)||0)>Date.now(); }
-const PHOTO_RULES = `\nBỔ SUNG: FUJI 989 giá 6,9 triệu, FUJI LUXURY giá 12,9 triệu; chưa xác nhận thông số hai mẫu này. Cuối mỗi câu trả lời thêm đúng một dòng kỹ thuật [[PHOTO:...]] chứa các mã cần gửi ảnh, phân cách bằng dấu phẩy. Mã hợp lệ: FJ-988, 989, FJ-998, FJ-58, FJ-1165, FJ-1172, SAYURI, TAMA, SONIC WAVE, EMPIRE, KASHIMA, M19, M22 PLUS, MASTER PLUS, FJ-35, QUANTUM, LUXURY, GIFT. Khi hỏi giá, thông tin mẫu, gợi ý theo ngân sách hoặc so sánh, chọn đúng mẫu được tư vấn. Khi hỏi quà tặng chọn GIFT. Khi xin thêm ảnh dùng mẫu trong ngữ cảnh. Khi chỉ hỏi bảo hành, địa chỉ hoặc không liên quan, dùng [[PHOTO:]]. Không tự bịa ảnh hay thông số. Không nói đã gửi ảnh. `;
+const PHOTO_RULES = `\nBỔ SUNG: FUJI 989 giá 6,9 triệu, FUJI LUXURY giá 12,9 triệu; chưa xác nhận thông số hai mẫu này. Cuối mỗi câu trả lời thêm đúng một dòng kỹ thuật [[PHOTO:...]] chứa các mã cần gửi ảnh, phân cách bằng dấu phẩy. Mã hợp lệ: FJ-988, 989, FJ-998, FJ-58, FJ-1165, FJ-1172, SAYURI, TAMA, SONIC WAVE, EMPIRE, KASHIMA, M19, M22 PLUS, MASTER PLUS, FJ-35, QUANTUM, LUXURY, GIFT. Khi hỏi giá, thông tin mẫu, gợi ý theo ngân sách hoặc so sánh, chọn đúng mẫu được tư vấn. Khi hỏi quà tặng chọn GIFT. Khi xin thêm ảnh dùng mẫu trong ngữ cảnh. Khi chỉ hỏi bảo hành, địa chỉ hoặc không liên quan, dùng [[PHOTO:]]. Không tự bịa ảnh hay thông số. Không nói đã gửi ảnh. QUY TẮC ƯU TIÊN CAO NHẤT: Messenger chỉ dùng văn bản thuần, tuyệt đối không dùng bảng, dấu |, markdown, tiêu đề # hay **. Khi khách yêu cầu bảng giá chung hoặc toàn bộ danh mục ghế, dùng [[PHOTO:CATALOG]]. Khi hỏi theo ngân sách, chọn tất cả mẫu phù hợp, không giới hạn 3 mẫu. Mã bổ sung: SUBAKI, M22, FJ-7900. Khi có mã PHOTO, phần văn bản chỉ gồm lời tư vấn ngắn và câu hỏi tiếp theo, không lặp giá hoặc tên từng mẫu vì hệ thống sẽ tự gửi ảnh rồi tên và giá riêng từng mẫu. Nếu khách yêu cầu xem thêm ảnh hoặc hỏi quà, không cần báo lại giá. `;
+const chairPrices = {"989":"6.900.000", "FJ-998":"9.900.000", "LUXURY":"12.900.000", "FJ-58":"15.500.000", "FJ-1165":"17.000.000", "FJ-1172":"17.500.000", "SAYURI":"20.000.000", "FJ-988":"20.000.000", "TAMA":"22.000.000", "SUBAKI":"22.000.000", "SONIC WAVE":"25.000.000", "EMPIRE":"25.000.000", "KASHIMA":"30.000.000", "M22":"31.000.000", "M19":"32.000.000", "M22 PLUS":"35.000.000", "FJ-7900":"35.000.000", "MASTER PLUS":"42.000.000", "FJ-35":"45.000.000", "QUANTUM":"75.000.000"};
+function catalogRequest(text) {
+  const t=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+  return /bang\s*gia|bao\s*gia\s*(tat ca|toan bo|cac mau|cac san pham)|gia\s*(tat ca|toan bo|cac mau)/.test(t) && !/may chay|xe dap|duoi|tren|ngan sach|tam gia|tu\s*\d|\d\s*(trieu|tr)/.test(t) && !/fj[- ]?\d|sayuri|subaki|tama|sonic|empire|kashima|m22|m19|master|quantum|989/.test(t);
+}
+async function sendCatalog(sender) {
+  await loadPhotos();
+  if(blocked(sender)) return;
+  await sendMessage(sender,'Dạ, em gửi anh/chị danh mục ghế massage và giá từng mẫu ạ.');
+  let state=sentPhotos.get(sender); if(!state){state=new Map();sentPhotos.set(sender,state);}
+  for(const code of Object.keys(chairPrices).sort((a,b)=>Number(chairPrices[a].replace(/\./g,''))-Number(chairPrices[b].replace(/\./g,'')))) {
+    if(blocked(sender)) return;
+    const f=(photos.get(code)||[])[0];
+    if(f) {try {await sendMessage(sender,null,f.url); const seen=state.get(code)||new Set();seen.add(f.path);state.set(code,seen);} catch(e){console.error('Catalog image',code,e.message);}}
+    if(blocked(sender)) return;
+    await sendMessage(sender,`FUJI ${code}\nGiá bán: ${chairPrices[code]}đ`);
+  }
+  if(!blocked(sender)) await sendMessage(sender,'Anh/chị đang tham khảo ghế cho bản thân hay bố mẹ để em tư vấn mẫu phù hợp hơn ạ?');
+}
 async function deliverPhotos(sender, codes, text) {
   if (!codes.length || blocked(sender)) return;
   await loadPhotos();
@@ -50,16 +69,20 @@ async function deliverPhotos(sender, codes, text) {
   const more=/thêm|nữa|còn ảnh|toàn bộ|tất cả/i.test(text);
   const resend=/gửi lại|xem lại/i.test(text);
   const all=/toàn bộ|tất cả/i.test(text);
-  for (const code of codes.slice(0,3)) {
+  for (const code of codes) {
     const list=photos.get(code)||[];
     const seen=state.get(code)||new Set(); state.set(code,seen);
-    if(seen.size && !more && !resend) continue;
+    if(seen.size && !more && !resend) {
+      if(chairPrices[code] && !blocked(sender)) await sendMessage(sender, `FUJI ${code}\nGiá: ${chairPrices[code]}đ`);
+      continue;
+    }
     if(resend) seen.clear();
-    const batch=list.filter(f=>!seen.has(f.path)).slice(0,all?list.length:5);
+    const batch=list.filter(f=>!seen.has(f.path)).slice(0,all?list.length:codes.length>1?1:5);
     for(const f of batch) {
       if(blocked(sender)) return;
       try {await sendMessage(sender,null,f.url);seen.add(f.path);} catch(e){console.error('Image send',code,e.message);break;}
     }
+    if (!blocked(sender) && chairPrices[code] && !/thêm ảnh|ảnh nữa|gửi lại ảnh|xem lại ảnh/i.test(text)) await sendMessage(sender, `FUJI ${code}\nGiá: ${chairPrices[code]}đ`);
   }
 }
 
@@ -659,7 +682,7 @@ throw new Error("OpenAI HTTP " + response.status);
     .join("\n")
     .trim();
 
-  const codes = [...new Set((rawAnswer.match(/\[\[PHOTO:([^\]]*)\]\]/i)?.[1] || "").split(",").map(x=>x.trim().toUpperCase()).filter(x=>photos.has(x)||photoCommits.some(c=>c[0]===x)))];
+  const codes = [...new Set((rawAnswer.match(/\[\[PHOTO:([^\]]*)\]\]/i)?.[1] || "").split(",").map(x=>x.trim().toUpperCase()).filter(x=>x==="CATALOG"||photos.has(x)||Object.hasOwn(chairPrices,x)||photoCommits.some(c=>c[0]===x)))];
   const answer = rawAnswer.replace(/\[\[PHOTO:[^\]]*\]\]/gi, "").trim();
   if (!answer) {
     throw new Error("Empty AI response");
@@ -720,6 +743,7 @@ async function handleMessage(sender, text) {
     return;
   }
 
+  if (catalogRequest(text)) { await sendCatalog(sender); return; }
   let answer;
 
   try {
@@ -730,8 +754,14 @@ async function handleMessage(sender, text) {
   }
 
   if (!blocked(sender)) {
-    await sendMessage(sender, typeof answer === "string" ? answer : answer.text);
+    if (typeof answer !== "string" && answer.codes.includes("CATALOG")) { await sendCatalog(sender); return; }
     if (typeof answer !== "string") await deliverPhotos(sender,answer.codes,text);
+    if (!blocked(sender)) {
+      let reply = typeof answer === "string" ? answer : answer.text;
+      if (reply.includes("|")) reply = reply.split("\n").filter(l=>!l.includes("|")).join("\n").trim();
+      reply = reply.replace(/\*\*/g, "").replace(/^#+\s*/gm, "").trim();
+      if (reply) await sendMessage(sender, reply);
+    }
   }
 }
 
