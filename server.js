@@ -753,14 +753,16 @@ async function askAI(sender,text,attempt=0) {
     if(!attempt && !blocked(sender)) return askAI(sender,text,1);
     throw new Error('Empty AI response');
   }
-  // Messenger uses clickable plain URLs. Preserve source links even when the text is long.
-  // Remove Markdown links only when a verified URL is available in the actual search annotations.
-  if(result.urls.length) {
-    answer=answer.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'$1');
-    answer=answer.replace(/https?:\/\/[^\s<>]+/g,url=>fujiOfficialUrl(url)?'':url).trim();
-    const sources='\nNguồn hãng: '+result.urls.join('\n');
-    answer=answer.slice(0,Math.max(0,1900-sources.length)).trim()+sources;
-  } else answer=answer.slice(0,1900);
+ 
+  answer = answer
+    .replace(/(?:^|\n)\s*(?:Nguồn(?: hãng| tham khảo| chính hãng)?|Sources?|References?)\s*:[\s\S]*$/i, '')
+    .replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/g, '$1')
+    .replace(/\([^)]*fujihealthcare\.vn[^)]*\)/gi, '')
+    .replace(/https?:\/\/[^\s<>]+/gi, url => fujiOfficialUrl(url) ? '' : url)
+    .replace(/\b(?:www\.)?fujihealthcare\.vn(?:\/[^\s)]*)?/gi, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim()
+    .slice(0, 1900);
   history.set(sender,{time:Date.now(),messages:[...input,{role:'assistant',content:answer}].slice(-8)});
   if(history.size>500) history.delete(history.keys().next().value);
   return {text:answer,codes};
