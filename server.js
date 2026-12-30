@@ -10,6 +10,60 @@ const processed = new Set();
 const queues = new Map();
 const paused = new Set();
 
+const staffUntil = new Map();
+const sentPhotos = new Map();
+const ownApp = "2089764308319976";
+const photoCommits = [["989", "6bc3951ac79f69c03781254fd42177bb3570479a"], ["FJ-998", "a6e0b97407861544bb56bdf13750f716abdf5f68"], ["GIFT", "cd01f307a070bf840c8b1e575d057b70773f91d6"], ["SONIC WAVE", "85666a22adea63e3dd612c0ab9f6c62dd7cf931e"], ["QUANTUM", "2c1155c94e65b0d631a0823dc2d84ad4162a3577"], ["FJ-1165", "64c49dd2bbfb444697a03121b535b4459d56e361"], ["FJ-1172", "ca44079046a6e5ea393dde02a4d26ce06385c722"], ["KASHIMA", "f6be47957e3ec6fb4edb77e96b32d086532fc66e"], ["MASTER PLUS", "4b3fe57746799daa91132ed796efb2488ac916b9"], ["SAYURI", "3d22454d4eab6010ef14f905dee9248f2a1a48a0"], ["EMPIRE", "4c6f9d14783135aa6465927ab1295b0b6bb78354"], ["LUXURY", "c0a48379af2d57c6c0e6f6bbd75157483270b737"], ["M22 PLUS", "055bc2d0d20375c66957265515b3471fb83478d6"], ["FJ-35", "28372879b82091cef6227d229bb731ed4df96ecf"], ["FJ-58", "6fa36d65339e79a01bde5de33470a9d9b3e2209b"], ["M19", "2fb61768854ea078f2a59b5a99c9ca662b26d87a"], ["SONIC WAVE", "a87193305ebabb7fbb06ec7e63e82180d42a6157"], ["TAMA", "cf0aa8297da559a37001ec51ef34e63f1b0dec87"]];
+const repo = "phamgiahuy33-cmd/fuji-product-images";
+const photos = new Map();
+function addPhoto(model, path, revision, hash) {
+  const list = photos.get(model) || [];
+  if (!list.some(x => x.path === path || (hash && x.hash === hash))) list.push({path, hash, url: `https://raw.githubusercontent.com/${repo}/${revision}/${path.split('/').map(encodeURIComponent).join('/')}`});
+  photos.set(model,list);
+}
+for (let i=265;i<=271;i++) addPhoto('FJ-988',`IMG_0${i}.png`,'main');
+for (const f of ['53804280-1473-4DD1-B901-C73082F72AAC.png','IMG_0273.jpeg','IMG_0274.jpeg','IMG_0275.jpeg','IMG_0277.jpeg']) addPhoto('TAMA',f,'main');
+let loading;
+function loadPhotos() {
+  if (loading) return loading;
+  loading = (async()=>{
+    for (let i=0;i<photoCommits.length;i+=4) await Promise.all(photoCommits.slice(i,i+4).map(async ([model,sha])=>{
+      try {
+        const r=await fetch(`https://api.github.com/repos/${repo}/commits/${sha}`,{headers:{'Accept':'application/vnd.github+json','User-Agent':'FUJI-Messenger'},signal:AbortSignal.timeout(8000)});
+        if (!r.ok) throw Error('HTTP '+r.status);
+        const d=await r.json();
+        for (const f of d.files || []) if (['added','modified'].includes(f.status) && /\.(jpe?g|png|webp)$/i.test(f.filename)) addPhoto(model,f.filename,sha,f.sha);
+      } catch(e) {console.error('Photo index',model,e.message);}
+    }));
+    console.log('Photo index ready', [...photos].map(([k,v])=>[k,v.length]));
+  })();
+  return loading;
+}
+function blocked(id) { return paused.has(id) || (staffUntil.get(id)||0)>Date.now(); }
+const PHOTO_RULES = `\nBỔ SUNG: FUJI 989 giá 6,9 triệu, FUJI LUXURY giá 12,9 triệu; chưa xác nhận thông số hai mẫu này. Cuối mỗi câu trả lời thêm đúng một dòng kỹ thuật [[PHOTO:...]] chứa các mã cần gửi ảnh, phân cách bằng dấu phẩy. Mã hợp lệ: FJ-988, 989, FJ-998, FJ-58, FJ-1165, FJ-1172, SAYURI, TAMA, SONIC WAVE, EMPIRE, KASHIMA, M19, M22 PLUS, MASTER PLUS, FJ-35, QUANTUM, LUXURY, GIFT. Khi hỏi giá, thông tin mẫu, gợi ý theo ngân sách hoặc so sánh, chọn đúng mẫu được tư vấn. Khi hỏi quà tặng chọn GIFT. Khi xin thêm ảnh dùng mẫu trong ngữ cảnh. Khi chỉ hỏi bảo hành, địa chỉ hoặc không liên quan, dùng [[PHOTO:]]. Không tự bịa ảnh hay thông số. Không nói đã gửi ảnh. `;
+async function deliverPhotos(sender, codes, text) {
+  if (!codes.length || blocked(sender)) return;
+  await loadPhotos();
+  let state=sentPhotos.get(sender);
+  if (!state) {state=new Map();sentPhotos.set(sender,state);}
+  if(sentPhotos.size>1000) sentPhotos.delete(sentPhotos.keys().next().value);
+  const more=/thêm|nữa|còn ảnh|toàn bộ|tất cả/i.test(text);
+  const resend=/gửi lại|xem lại/i.test(text);
+  const all=/toàn bộ|tất cả/i.test(text);
+  for (const code of codes.slice(0,3)) {
+    const list=photos.get(code)||[];
+    const seen=state.get(code)||new Set(); state.set(code,seen);
+    if(seen.size && !more && !resend) continue;
+    if(resend) seen.clear();
+    const batch=list.filter(f=>!seen.has(f.path)).slice(0,all?list.length:5);
+    for(const f of batch) {
+      if(blocked(sender)) return;
+      try {await sendMessage(sender,null,f.url);seen.add(f.path);} catch(e){console.error('Image send',code,e.message);break;}
+    }
+  }
+}
+
+
 const SYSTEM_PROMPT = ` 
 Bạn là trợ lý tư vấn bán hàng online của FUJI LUXURY Việt Trì.
 QUY TẮC BẮT BUỘC VỀ TƯ VẤN BÁN HÀNG:
@@ -577,7 +631,7 @@ async function askAI(sender, text) {
       },
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || "gpt-6-luna",
-        instructions: SYSTEM_PROMPT,
+        instructions: SYSTEM_PROMPT + PHOTO_RULES,
         input,
         max_output_tokens: 500,
         store: false
@@ -598,13 +652,15 @@ throw new Error("OpenAI HTTP " + response.status);
 
   const data = await response.json();
 
-  const answer = (data.output || [])
+  const rawAnswer = (data.output || [])
     .flatMap(item => item.content || [])
     .filter(item => item.type === "output_text")
     .map(item => item.text)
     .join("\n")
     .trim();
 
+  const codes = [...new Set((rawAnswer.match(/\[\[PHOTO:([^\]]*)\]\]/i)?.[1] || "").split(",").map(x=>x.trim().toUpperCase()).filter(x=>photos.has(x)||photoCommits.some(c=>c[0]===x)))];
+  const answer = rawAnswer.replace(/\[\[PHOTO:[^\]]*\]\]/gi, "").trim();
   if (!answer) {
     throw new Error("Empty AI response");
   }
@@ -621,10 +677,10 @@ throw new Error("OpenAI HTTP " + response.status);
     history.delete(history.keys().next().value);
   }
 
-  return answer.slice(0, 1900);
+  return {text:answer.slice(0, 1900),codes};
 }
 
-async function sendMessage(sender, text) {
+async function sendMessage(sender, text, imageUrl) {
   const response = await fetch(
     `https://graph.facebook.com/v27.0/${PAGE_ID}/messages`,
     {
@@ -637,7 +693,7 @@ async function sendMessage(sender, text) {
       body: JSON.stringify({
         recipient: { id: sender },
         messaging_type: "RESPONSE",
-        message: { text }
+        message: imageUrl ? {attachment:{type:"image",payload:{url:imageUrl,is_reusable:true}},metadata:"FUJI_AI"} : {text,metadata:"FUJI_AI"}
       }),
       signal: AbortSignal.timeout(15000)
     }
@@ -651,7 +707,7 @@ async function sendMessage(sender, text) {
 }
 
 async function handleMessage(sender, text) {
-  if (paused.has(sender)) return;
+  if (blocked(sender)) return;
 
   if (/gặp nhân viên|gặp người thật|tắt bot|không nhắn nữa/i.test(text)) {
     paused.add(sender);
@@ -673,8 +729,9 @@ async function handleMessage(sender, text) {
     answer = "Dạ, FUJI LUXURY Việt Trì xin chào anh/chị! ❤️ Anh/chị đang tham khảo ghế massage cho bản thân, bố mẹ hay cả gia đình ạ? Anh/chị cứ để lại nhu cầu hoặc số điện thoại, nhân viên FUJI sẽ hỗ trợ tư vấn mẫu ghế phù hợp nhất ạ!";
   }
 
-  if (!paused.has(sender)) {
-    await sendMessage(sender, answer);
+  if (!blocked(sender)) {
+    await sendMessage(sender, typeof answer === "string" ? answer : answer.text);
+    if (typeof answer !== "string") await deliverPhotos(sender,answer.codes,text);
   }
 }
 
@@ -716,7 +773,15 @@ app.post("/webhook", (req, res) => {
       const message = event.message;
 
       if (!sender || !message) continue;
-      if (message.is_echo || sender === PAGE_ID) continue;
+      if (message.is_echo || sender === PAGE_ID) {
+        const customer=event.recipient?.id;
+        if (String(sender)===PAGE_ID && customer && message.metadata!=="FUJI_AI" && String(message.app_id||"")!==ownApp) {
+          const until=Number(event.timestamp)+3600000;
+          if(until>Date.now()) staffUntil.set(customer,Math.max(staffUntil.get(customer)||0,until));
+          console.log("Staff takeover received");
+        }
+        continue;
+      }
       if (String(event.recipient?.id) !== PAGE_ID) continue;
       if (!message.text || !message.mid) continue;
 
@@ -752,4 +817,5 @@ app.post("/webhook", (req, res) => {
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log("FUJI AI Messenger started");
+  loadPhotos();
 });
