@@ -13,35 +13,40 @@ const paused = new Set();
 const staffUntil = new Map();
 const sentPhotos = new Map();
 const ownApp = "2089764308319976";
-const photoCommits = [["EMPIRE", "4c6f9d14783135aa6465927ab1295b0b6bb78354"], ["989", "6bc3951ac79f69c03781254fd42177bb3570479a"], ["FJ-998", "a6e0b97407861544bb56bdf13750f716abdf5f68"], ["GIFT", "cd01f307a070bf840c8b1e575d057b70773f91d6"], ["SONIC WAVE", "85666a22adea63e3dd612c0ab9f6c62dd7cf931e"], ["QUANTUM", "2c1155c94e65b0d631a0823dc2d84ad4162a3577"], ["FJ-1165", "64c49dd2bbfb444697a03121b535b4459d56e361"], ["FJ-1172", "ca44079046a6e5ea393dde02a4d26ce06385c722"], ["KASHIMA", "f6be47957e3ec6fb4edb77e96b32d086532fc66e"], ["MASTER PLUS", "4b3fe57746799daa91132ed796efb2488ac916b9"], ["SAYURI", "3d22454d4eab6010ef14f905dee9248f2a1a48a0"], ["LUXURY", "c0a48379af2d57c6c0e6f6bbd75157483270b737"], ["M22 PLUS", "055bc2d0d20375c66957265515b3471fb83478d6"], ["FJ-35", "28372879b82091cef6227d229bb731ed4df96ecf"], ["FJ-58", "6fa36d65339e79a01bde5de33470a9d9b3e2209b"], ["M19", "2fb61768854ea078f2a59b5a99c9ca662b26d87a"], ["SONIC WAVE", "a87193305ebabb7fbb06ec7e63e82180d42a6157"], ["TAMA", "cf0aa8297da559a37001ec51ef34e63f1b0dec87"]];
-const repo = "phamgiahuy33-cmd/fuji-product-images";
-const photos = new Map();
-function addPhoto(model, path, revision, hash) {
-  const list = photos.get(model) || [];
-  if (!list.some(x => x.path === path || (hash && x.hash === hash))) list.push({path, hash, url: `https://raw.githubusercontent.com/${repo}/${revision}/${path.split('/').map(encodeURIComponent).join('/')}`});
-  photos.set(model,list);
-}
-for (let i=265;i<=271;i++) addPhoto('FJ-988',`IMG_0${i}.png`,'main');
-for (const f of ['53804280-1473-4DD1-B901-C73082F72AAC.png','IMG_0273.jpeg','IMG_0274.jpeg','IMG_0275.jpeg','IMG_0277.jpeg']) addPhoto('TAMA',f,'main');
-let loading;
-function loadPhotos() {
-  if (loading) return loading;
-  loading = (async()=>{
-    for (let i=0;i<photoCommits.length;i+=4) await Promise.all(photoCommits.slice(i,i+4).map(async ([model,sha])=>{
-      try {
-        const r=await fetch(`https://api.github.com/repos/${repo}/commits/${sha}`,{headers:{'Accept':'application/vnd.github+json','User-Agent':'FUJI-Messenger'},signal:AbortSignal.timeout(8000)});
-        if (!r.ok) throw Error('HTTP '+r.status);
-        const d=await r.json();
-        for (const f of d.files || []) if (['added','modified'].includes(f.status) && /\.(jpe?g|png|webp)$/i.test(f.filename)) addPhoto(model,f.filename,sha,f.sha);
-      } catch(e) {console.error('Photo index',model,e.message);}
-    }));
-    console.log('Photo index ready', [...photos].map(([k,v])=>[k,v.length]));
-  })();
-  return loading;
-}
+const photoFiles = {
+  "QUANTUM": "2DA1C727-CE13-485E-9053-614F9CCC77B8.png",
+  "FJ-788": "4381F11B-1BB1-44A3-801F-372B7BA647C9.png",
+  "FJ-1172": "48AB47FF-18CD-4999-ACA7-D5EBB88F7F22.PNG",
+  "TAMA": "4E25FD0E-751F-46FD-B7BA-D6F124B8F43D.png",
+  "FJ-7900": "5038196E-289F-41B3-A5AF-462C587D4464.png",
+  "FJ-58": "6380F0D9-A058-46F6-8DCA-229B90246D74.png",
+  "989": "68194988-5973-4C47-83C9-FA3BF8FD68CF.png",
+  "GIFT": "71223B60-2DCB-441F-9C59-541974E338F3.jpeg",
+  "FJ-1165": "784FD685-578E-45A4-B5FB-9CFBEF0DE61F.PNG",
+  "M19": "7F3EC79D-F9AC-41C5-A2DB-5CB1AD954E2B.png",
+  "M22": "990E45DE-FD4E-4ED8-AC9F-D60E21610787.png",
+  "MASTER PLUS": "9FED1D95-10FD-4E7C-ADC9-3C482B85228A.jpeg",
+  "M22 PLUS": "C567E634-B96A-4B4D-9AF9-029A7D8CD638.png",
+  "FJ-1126": "C9E6BD12-6130-4C3A-B7E0-5CDF3C1B083B.png",
+  "FJ-1127": "D8CC1FAB-2057-4882-AB8F-60900F67BF62.png",
+  "KASHIMA": "IMG_0229.jpeg",
+  "EMPIRE": "IMG_0238.jpeg",
+  "SONIC WAVE": "IMG_0257.jpeg",
+  "SAYURI": "IMG_0259.jpeg",
+  "LUXURY": "IMG_0261.jpeg",
+  "FJ-988": "IMG_0278.JPG",
+  "SUBAKI": "IMG_0281.jpeg",
+  "FJ-35": "IMG_0299.jpeg",
+  "FJ-998": "fj-998.jpg",
+  "FUJI GYM": "fuji-gym.jpg"
+};
+const photos = new Map(Object.entries(photoFiles).map(([code,path])=>[code,[{path,url:'https://raw.githubusercontent.com/phamgiahuy33-cmd/fuji-catalog-images/main/'+encodeURIComponent(path)}]]));
+async function loadPhotos() { console.log('Direct photo catalog:',photos.size); }
 function blocked(id) { return paused.has(id) || (staffUntil.get(id)||0)>Date.now(); }
-const PHOTO_RULES = `\nBỔ SUNG: FUJI 989 giá 6,9 triệu, FUJI LUXURY giá 12,9 triệu; chưa xác nhận thông số hai mẫu này. Cuối mỗi câu trả lời thêm đúng một dòng kỹ thuật [[PHOTO:...]] chứa các mã cần gửi ảnh, phân cách bằng dấu phẩy. Mã hợp lệ: FJ-988, 989, FJ-998, FJ-58, FJ-1165, FJ-1172, SAYURI, TAMA, SONIC WAVE, EMPIRE, KASHIMA, M19, M22 PLUS, MASTER PLUS, FJ-35, QUANTUM, LUXURY, GIFT. Khi hỏi giá, thông tin mẫu, gợi ý theo ngân sách hoặc so sánh, chọn đúng mẫu được tư vấn. Khi hỏi quà tặng chọn GIFT. Khi xin thêm ảnh dùng mẫu trong ngữ cảnh. Khi chỉ hỏi bảo hành, địa chỉ hoặc không liên quan, dùng [[PHOTO:]]. Không tự bịa ảnh hay thông số. Không nói đã gửi ảnh. QUY TẮC ƯU TIÊN CAO NHẤT: Messenger chỉ dùng văn bản thuần, tuyệt đối không dùng bảng, dấu |, markdown, tiêu đề # hay **. Khi khách yêu cầu bảng giá chung hoặc toàn bộ danh mục ghế, dùng [[PHOTO:CATALOG]]. Khi hỏi theo ngân sách, chọn tất cả mẫu phù hợp, không giới hạn 3 mẫu. Mã bổ sung: SUBAKI, M22, FJ-7900. Khi có mã PHOTO, phần văn bản chỉ gồm lời tư vấn ngắn và câu hỏi tiếp theo, không lặp giá hoặc tên từng mẫu vì hệ thống sẽ tự gửi ảnh rồi tên và giá riêng từng mẫu. Nếu khách yêu cầu xem thêm ảnh hoặc hỏi quà, không cần báo lại giá. `;
-const chairPrices = {"989":"6.900.000", "FJ-998":"9.900.000", "LUXURY":"12.900.000", "FJ-58":"15.500.000", "FJ-1165":"17.000.000", "FJ-1172":"17.500.000", "SAYURI":"20.000.000", "FJ-988":"20.000.000", "TAMA":"22.000.000", "SUBAKI":"22.000.000", "SONIC WAVE":"25.000.000", "EMPIRE":"25.000.000", "KASHIMA":"30.000.000", "M22":"31.000.000", "M19":"32.000.000", "M22 PLUS":"35.000.000", "FJ-7900":"35.000.000", "MASTER PLUS":"42.000.000", "FJ-35":"45.000.000", "QUANTUM":"75.000.000"};
+const PHOTO_RULES = `\nBỔ SUNG: FUJI 989 giá 6,9 triệu, FUJI LUXURY giá 12,9 triệu; chưa xác nhận thông số hai mẫu này. Cuối mỗi câu trả lời thêm đúng một dòng kỹ thuật [[PHOTO:...]] chứa các mã cần gửi ảnh, phân cách bằng dấu phẩy. Mã hợp lệ: FJ-988, 989, FJ-998, FJ-58, FJ-1165, FJ-1172, SAYURI, TAMA, SONIC WAVE, EMPIRE, KASHIMA, M19, M22 PLUS, MASTER PLUS, FJ-35, QUANTUM, LUXURY, GIFT. Khi hỏi giá, thông tin mẫu, gợi ý theo ngân sách hoặc so sánh, chọn đúng mẫu được tư vấn. Khi hỏi quà tặng chọn GIFT. Khi xin thêm ảnh dùng mẫu trong ngữ cảnh. Khi chỉ hỏi bảo hành, địa chỉ hoặc không liên quan, dùng [[PHOTO:]]. Không tự bịa ảnh hay thông số. Không nói đã gửi ảnh. QUY TẮC ƯU TIÊN CAO NHẤT: Messenger chỉ dùng văn bản thuần, tuyệt đối không dùng bảng, dấu |, markdown, tiêu đề # hay **. Khi khách yêu cầu bảng giá chung hoặc toàn bộ danh mục ghế, dùng [[PHOTO:CATALOG]]. Khi hỏi theo ngân sách, chọn tất cả mẫu phù hợp, không giới hạn 3 mẫu. Mã bổ sung: SUBAKI, M22, FJ-7900, FJ-788 (9,9 triệu, chưa có thông số), FJ-1126 và FJ-1127 (máy chạy bộ, mỗi mẫu 19 triệu), FUJI GYM (xe đạp tập 3,5 triệu). Khi hỏi danh mục máy chạy bộ chọn FJ-1126,FJ-1127; khi hỏi xe đạp chọn FUJI GYM. Không dùng CATALOG cho máy tập. Mỗi mẫu chỉ có một ảnh đại diện; nếu hỏi thêm ảnh, nói hiện chỉ có một ảnh đại diện. Giá mới này ưu tiên hơn mọi giá cũ. Khi có mã PHOTO, phần văn bản chỉ gồm lời tư vấn ngắn và câu hỏi tiếp theo, không lặp giá hoặc tên từng mẫu vì hệ thống sẽ tự gửi ảnh rồi tên và giá riêng từng mẫu. Nếu khách yêu cầu xem thêm ảnh hoặc hỏi quà, không cần báo lại giá. `;
+const chairPrices = {"989":"6.900.000", "FJ-998":"9.900.000", "FJ-788":"9.900.000", "LUXURY":"12.900.000", "FJ-58":"15.500.000", "FJ-1165":"17.000.000", "FJ-1172":"17.500.000", "SAYURI":"20.000.000", "FJ-988":"20.000.000", "TAMA":"22.000.000", "SUBAKI":"22.000.000", "SONIC WAVE":"25.000.000", "EMPIRE":"25.000.000", "KASHIMA":"30.000.000", "M22":"31.000.000", "M19":"32.000.000", "M22 PLUS":"35.000.000", "FJ-7900":"35.000.000", "MASTER PLUS":"42.000.000", "FJ-35":"45.000.000", "QUANTUM":"75.000.000"};
+const equipmentPrices = {"FJ-1126":"19.000.000","FJ-1127":"19.000.000","FUJI GYM":"3.500.000"};
+const allPrices = {...chairPrices,...equipmentPrices};
 function catalogRequest(text) {
   const t=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
   return /bang\s*gia|bao\s*gia\s*(tat ca|toan bo|cac mau|cac san pham)|gia\s*(tat ca|toan bo|cac mau)/.test(t) && !/may chay|xe dap|duoi|tren|ngan sach|tam gia|tu\s*\d|\d\s*(trieu|tr)/.test(t) && !/fj[- ]?\d|sayuri|subaki|tama|sonic|empire|kashima|m22|m19|master|quantum|989/.test(t);
@@ -54,38 +59,20 @@ async function sendCatalog(sender) {
   for(const code of Object.keys(chairPrices).sort((a,b)=>Number(chairPrices[a].replace(/\./g,''))-Number(chairPrices[b].replace(/\./g,'')))) {
     if(blocked(sender)) return;
     const f=(photos.get(code)||[])[0];
-    if(f) {try {await sendMessage(sender,null,f.url); const seen=state.get(code)||new Set();seen.add(f.path);state.set(code,seen);} catch(e){console.error('Catalog image',code,e.message);}}
+    if(f) {try {await sendMessage(sender,null,f.url); const seen=state.get(code)||new Set();seen.add(f.path);state.set(code,seen);} catch(e){console.error('Catalog image',code,e.message); if(!blocked(sender)) await sendMessage(sender,'Dạ, ảnh '+code+' hiện chưa tải được ạ.');}}
     if(blocked(sender)) return;
     await sendMessage(sender,`FUJI ${code}\nGiá bán: ${chairPrices[code]}đ`);
   }
   if(!blocked(sender)) await sendMessage(sender,'Anh/chị đang tham khảo ghế cho bản thân hay bố mẹ để em tư vấn mẫu phù hợp hơn ạ?');
 }
-async function deliverPhotos(sender, codes, text) {
-  if (!codes.length || blocked(sender)) return;
-  await loadPhotos();
-  let state=sentPhotos.get(sender);
-  if (!state) {state=new Map();sentPhotos.set(sender,state);}
-  if(sentPhotos.size>1000) sentPhotos.delete(sentPhotos.keys().next().value);
-  const more=/thêm|nữa|còn ảnh|toàn bộ|tất cả/i.test(text);
-  const resend=/gửi lại|xem lại/i.test(text);
-  const all=/toàn bộ|tất cả/i.test(text);
+async function deliverPhotos(sender,codes,text) {
   for (const code of codes) {
-    const list=photos.get(code)||[];
-    const seen=state.get(code)||new Set(); state.set(code,seen);
-    if(seen.size && !more && !resend) {
-      if(chairPrices[code] && !blocked(sender)) await sendMessage(sender, `FUJI ${code}\nGiá: ${chairPrices[code]}đ`);
-      continue;
-    }
-    if(resend) seen.clear();
-    const batch=list.filter(f=>!seen.has(f.path)).slice(0,all?list.length:codes.length>1?1:5);
-    for(const f of batch) {
-      if(blocked(sender)) return;
-      try {await sendMessage(sender,null,f.url);seen.add(f.path);} catch(e){console.error('Image send',code,e.message);break;}
-    }
-    if (!blocked(sender) && chairPrices[code] && !/thêm ảnh|ảnh nữa|gửi lại ảnh|xem lại ảnh/i.test(text)) await sendMessage(sender, `FUJI ${code}\nGiá: ${chairPrices[code]}đ`);
+    if(blocked(sender)) return;
+    const f=photos.get(code)?.[0];
+    if(f) { try {await sendMessage(sender,null,f.url);} catch(e){console.error('Image send',code,e.message); if(!blocked(sender)) await sendMessage(sender,'Dạ, ảnh '+code+' hiện chưa tải được ạ.');} }
+    if(!blocked(sender) && allPrices[code]) await sendMessage(sender,`${code==='FUJI GYM'?'Xe đạp tập FUJI GYM': 'FUJI '+code}\nGiá bán: ${allPrices[code]}đ`);
   }
 }
-
 
 const SYSTEM_PROMPT = ` 
 Bạn là trợ lý tư vấn bán hàng online của FUJI LUXURY Việt Trì.
@@ -521,8 +508,8 @@ FUJI TF-156 Pro: 20.000.000đ.
 FUJI FJ-1129: 21.900.000đ.
 FUJI FJ-3039: 24.500.000đ.
 FUJI FJ-239 Luxury: 25.490.000đ.
-FUJI FJ-1126: 28.900.000đ.
-FUJI FJ-1127: 29.900.000đ.
+FUJI FJ-1126: 19.000.000đ.
+FUJI FJ-1127: 19.000.000đ.
 
 Giá máy chạy bộ cần nhân viên đối chiếu khi khách có nhu cầu mua.
 Hỏi khách mua để đi bộ hay chạy bộ.
@@ -682,7 +669,7 @@ throw new Error("OpenAI HTTP " + response.status);
     .join("\n")
     .trim();
 
-  const codes = [...new Set((rawAnswer.match(/\[\[PHOTO:([^\]]*)\]\]/i)?.[1] || "").split(",").map(x=>x.trim().toUpperCase()).filter(x=>x==="CATALOG"||photos.has(x)||Object.hasOwn(chairPrices,x)||photoCommits.some(c=>c[0]===x)))];
+  const codes = [...new Set((rawAnswer.match(/\[\[PHOTO:([^\]]*)\]\]/i)?.[1] || "").split(",").map(x=>x.trim().toUpperCase()).filter(x=>x==="CATALOG"||photos.has(x)||Object.hasOwn(chairPrices,x)))];
   const answer = rawAnswer.replace(/\[\[PHOTO:[^\]]*\]\]/gi, "").trim();
   if (!answer) {
     throw new Error("Empty AI response");
@@ -723,6 +710,8 @@ async function sendMessage(sender, text, imageUrl) {
   );
 
   if (!response.ok) {
+    const detail = await response.json().catch(()=>({}));
+    console.error("Messenger error",response.status,detail.error?.code,detail.error?.error_subcode);
     throw new Error("Messenger HTTP " + response.status);
   }
 
