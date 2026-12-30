@@ -47,6 +47,42 @@ const PHOTO_RULES = `\nBỔ SUNG: FUJI 989 giá 6,9 triệu, FUJI LUXURY giá 12
 const chairPrices = {"989":"6.900.000", "FJ-998":"9.900.000", "FJ-788":"9.900.000", "LUXURY":"12.900.000", "FJ-58":"15.500.000", "FJ-1165":"17.000.000", "FJ-1172":"17.500.000", "SAYURI":"20.000.000", "FJ-988":"20.000.000", "TAMA":"22.000.000", "SUBAKI":"22.000.000", "SONIC WAVE":"25.000.000", "EMPIRE":"25.000.000", "KASHIMA":"30.000.000", "M22":"31.000.000", "M19":"32.000.000", "M22 PLUS":"35.000.000", "FJ-7900":"35.000.000", "MASTER PLUS":"42.000.000", "FJ-35":"45.000.000", "QUANTUM":"75.000.000"};
 const equipmentPrices = {"FJ-1126":"19.000.000","FJ-1127":"19.000.000","FUJI GYM":"3.500.000"};
 const allPrices = {...chairPrices,...equipmentPrices};
+
+// V6: lịch Việt Nam và cấu hình chương trình tùy chọn qua Render.
+function promotionContext(now = new Date()) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(now).map(p=>[p.type,p.value]));
+  const date = `${parts.year}-${parts.month}-${parts.day}`;
+  const year = Number(parts.year);
+  const events = [['01-01','Tết Dương lịch'],['03-08','8/3'],['04-30','30/4'],['05-01','1/5'],['09-02','Quốc khánh'],['10-20','20/10'],['11-11','11/11'],['11-20','20/11'],['12-25','Giáng sinh']];
+  const hints=[];
+  for(const y of [year,year+1]) {
+    const days=[...events];
+    const sunday=(month,n)=>{const d=new Date(Date.UTC(y,month-1,1));return 1+(7-d.getUTCDay())%7+7*(n-1);};
+    days.push([`05-${String(sunday(5,2)).padStart(2,'0')}`,'Ngày của Mẹ'],[`06-${String(sunday(6,3)).padStart(2,'0')}`,'Ngày của Cha']);
+    const nov=new Date(Date.UTC(y,10,1)); const bf=1+(4-nov.getUTCDay()+7)%7+22;
+    days.push([`11-${bf}`,'Black Friday']);
+    if(y===2027) days.push(['02-06','Tết Nguyên đán'],['08-16','Vu Lan']);
+    for(const [md,name] of days){const delta=(Date.parse(`${y}-${md}`)-Date.parse(date))/86400000;if(delta>=0&&delta<=(name==='Tết Nguyên đán'?30:15))hints.push(name);}
+  }
+  let campaigns=[];
+  try {const c=JSON.parse(process.env.FUJI_PROMOTIONS_JSON||'[]');if(Array.isArray(c))campaigns=c.filter(x=>x&&x.enabled===true&&typeof x.start==='string'&&typeof x.end==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start)&&/^\d{4}-\d{2}-\d{2}$/.test(x.end)&&x.start<=date&&date<=x.end&&typeof x.text==='string').sort((a,b)=>(Number(b.priority)||0)-(Number(a.priority)||0)).slice(0,5);}catch(e){console.error('Invalid FUJI_PROMOTIONS_JSON');}
+  return {date,weekday:parts.weekday,weekend:['Fri','Sat','Sun'].includes(parts.weekday),hints, campaigns};
+}
+function promoInstructions(){return '\nLịch hiện tại Việt Nam (dữ liệu nội bộ): '+JSON.stringify(promotionContext())+'\nCuối tuần và trước lễ ưu tiên nhắc quà tặng chung khi phù hợp; hints chỉ là chủ đề, không phải chương trình đã mở. Chỉ công bố ưu đãi riêng trong campaigns đang hiệu lực, đúng mẫu và điều kiện; không tự bịa giảm giá, hạn chót, tồn kho.';}
+const V6_RULES = `
+QUY TẮC V6 MỚI NHẤT, ưu tiên hơn mọi nội dung cũ mâu thuẫn:
+Showroom 1289 Đại lộ Hùng Vương, Việt Trì, Phú Thọ. Mở cửa 7h30–22h mỗi ngày, AI tư vấn 24/24. Hotline 0775 926 666. Maps https://maps.app.goo.gl/bbXzDhJw5dtUK1xj6. Khi hỏi địa chỉ hoặc mời trải nghiệm gửi địa chỉ, giờ, hotline, Maps. Không nói đã gửi ảnh showroom vì chưa có ảnh xác nhận.
+Hotline ưu tiên khi báo giá, ưu đãi, giao hàng, bảo hành, trả góp, đặt mua, mời trải nghiệm; nhắc lại tự nhiên sau vài lượt, không chèn mọi câu. Hỏi tối đa 1–2 câu, không hỏi lại dữ liệu đã có. Khách gửi số thì cảm ơn, không hỏi lại; không tuyên bố đã báo nhân viên nếu chưa có hành động thực tế. Khách hỏi giá trả lời thẳng. Hiểu tiếng Việt thiếu dấu, viết tắt, lỗi chính tả. Không dùng bảng hoặc markdown.
+Ghế massage: giá đã gồm VAT; giao lắp miễn phí toàn quốc kể cả lên tầng cao; thanh toán khi nhận hàng sau đặt cọc 3% giá ghế, còn lại 97%. Tính theo giá thực tế, không tự đưa tài khoản hoặc xác nhận đơn. Trả góp 0% tùy hồ sơ, CCCD còn hiệu lực, kỳ hạn và tiền trả trước tùy sản phẩm/khách, không nhầm với đặt cọc 3%, không xin ảnh CCCD trong chat.
+Trải nghiệm miễn phí tại showroom và tại nhà trong bán kính 50km từ showroom; hỏi địa chỉ và số, nhân viên xác nhận lịch. Đổi mẫu trong 30 ngày, miễn phí tùy trường hợp; tổn thương do tác động ngoài không phải lỗi nhà máy tính tỷ lệ tổn thương do nhân viên xác nhận. Không tự hứa đổi vô điều kiện. Hỗ trợ di chuyển khi chuyển nhà, phí chưa xác nhận. Bảo hành khung 12 năm, mạch/động cơ 6 năm, da 3 năm; xử lý bảo hành 3–6 ngày, không hứa ngày hoàn tất; bảo dưỡng miễn phí tại nhà 6 tháng/lần trong 3 năm.
+Thu cũ đổi mới mọi hãng: hỏi hãng/mã, tình trạng, thời gian sử dụng, xin ảnh và số hoặc hotline; không tự định giá. Sửa ghế mọi hãng và máy chạy bộ, sửa tận nhà toàn quốc, tư vấn kiểm tra tình trạng tại nhà miễn phí; thay da 1–5 triệu tùy mẫu và chất liệu; không tự chẩn đoán linh kiện, không hướng dẫn tháo máy; hỏi lỗi, mã, địa chỉ, số, có thể xin ảnh/video để nhân viên xem, không giả vờ đã xem. Không cam kết sửa miễn phí. Có xuất hóa đơn VAT. Không áp chính sách bảo hành ghế cho máy tập.
+Quà tặng tùy mẫu lên tới 30 triệu, có thể gồm máy chạy bộ, xe đạp, gối, nhiệt kế, phủ ghế, dung dịch vệ sinh. Không lấy quà có hỗ trợ trừ giá trị quà vào giá ghế, nhân viên xác nhận mức. Mua nhiều có ưu đãi riêng tùy mẫu. Ghế trưng bày thường giảm từ 10% tùy mẫu và tồn kho, không cam kết mọi mẫu. Chủ động giới thiệu quà khi hỏi giá lần đầu hoặc ưu đãi; dùng GIFT nếu phù hợp; không gửi lại ảnh quà nhiều lần trừ khi khách yêu cầu. Không tự giảm giá, không tạo khan hiếm giả.
+Khách chê đắt hoặc so Kingsport/ELIP/Oreni/Toshiko/Osanno: tôn trọng đối thủ, hỏi mẫu và ngân sách, so sánh tính năng đã xác nhận, hậu mãi và trải nghiệm, không nói xấu hoặc khẳng định vượt trội. Khách chỉ xem thì không ép, khách muốn chốt/giá cuối thì xin số hoặc hotline. Khách mua cho cha mẹ hỏi tuổi/thể trạng, không mặc định giá cao hay số D cao tốt hơn. Mời trải nghiệm từng mẫu. Hỏi điện: ví dụ 150W x 1h/ngày x 30 ngày = 4,5 kWh, giả định 3.000đ/kWh = 13.500đ/tháng; dùng công suất đã biết nếu có, không bịa.
+Thương hiệu: website https://fujihealthcare.vn/; ưu tiên địa chỉ thật, giấy tờ bảo hành, trải nghiệm, hậu mãi. Không khẳng định năm thành lập, văn bằng, xuất xứ từng mẫu hoặc số showroom nếu chưa có tài liệu xác minh; không nói là hàng Nhật chỉ vì tên FUJI.
+Sức khỏe: ưu tiên lợi ích thư giãn cơ, giảm căng cứng và đau mỏi cơ, không chèn cảnh báo máy móc vào câu hỏi thông thường. Với bệnh đã biết như thoát vị, hỏi vùng đau, không cam kết điều trị, không khuyên massage mạnh/kéo giãn khi chưa rõ an toàn; nếu hỏi có dùng được không cần lưu ý y tế phù hợp, triệu chứng nghiêm trọng ưu tiên khám/cấp cứu. Không bịa công dụng chữa bệnh.
+Khi khách hỏi thông số, giá, quà, bảo hành, kích thước, tải trọng, tiếng ồn, điện, giao hàng, đổi trả, VAT, trả góp, ghế cũ, lỗi kỹ thuật: trả lời trực tiếp phần đã biết; phần chưa biết chuyển hotline. Không hứa tồn kho, thời gian giao, lịch kỹ thuật hoặc giá cuối chưa xác nhận. Khi có ảnh sản phẩm, hệ thống gửi ảnh trước rồi giá, phần văn bản không lặp giá. Khi chỉ hỏi dịch vụ/địa chỉ không gửi ảnh ghế không liên quan.
+`;
+
 function catalogRequest(text) {
   const t=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
   return /bang\s*gia|bao\s*gia\s*(tat ca|toan bo|cac mau|cac san pham)|gia\s*(tat ca|toan bo|cac mau)/.test(t) && !/may chay|xe dap|duoi|tren|ngan sach|tam gia|tu\s*\d|\d\s*(trieu|tr)/.test(t) && !/fj[- ]?\d|sayuri|subaki|tama|sonic|empire|kashima|m22|m19|master|quantum|989/.test(t);
@@ -63,13 +99,15 @@ async function sendCatalog(sender) {
     if(blocked(sender)) return;
     await sendMessage(sender,`FUJI ${code}\nGiá bán: ${chairPrices[code]}đ`);
   }
-  if(!blocked(sender)) await sendMessage(sender,'Anh/chị đang tham khảo ghế cho bản thân hay bố mẹ để em tư vấn mẫu phù hợp hơn ạ?');
+  if(!blocked(sender)) await sendMessage(sender,'Gói quà tặng tùy từng sản phẩm, trị giá lên tới 30 triệu đồng. Anh/chị đang tham khảo ghế cho bản thân hay bố mẹ ạ?\nHotline: 0775 926 666.');
+  if(!blocked(sender)) await deliverPhotos(sender,['GIFT'],'');
 }
 async function deliverPhotos(sender,codes,text) {
   for (const code of codes) {
     if(blocked(sender)) return;
     const f=photos.get(code)?.[0];
-    if(f) { try {await sendMessage(sender,null,f.url);} catch(e){console.error('Image send',code,e.message); if(!blocked(sender)) await sendMessage(sender,'Dạ, ảnh '+code+' hiện chưa tải được ạ.');} }
+    if(code==='GIFT' && sentPhotos.get(sender)?.has('GIFT') && !/quà|qua tang|gift/i.test(text)) continue;
+    if(f) { try {await sendMessage(sender,null,f.url); if(code==='GIFT'){let state=sentPhotos.get(sender);if(!state){state=new Map();sentPhotos.set(sender,state);}state.set('GIFT',new Set([f.path]));}} catch(e){console.error('Image send',code,e.message); if(!blocked(sender)) await sendMessage(sender,'Dạ, ảnh '+code+' hiện chưa tải được ạ.');} }
     if(!blocked(sender) && allPrices[code]) await sendMessage(sender,`${code==='FUJI GYM'?'Xe đạp tập FUJI GYM': 'FUJI '+code}\nGiá bán: ${allPrices[code]}đ`);
   }
 }
@@ -125,7 +163,7 @@ THÔNG TIN SHOWROOM:
 FUJI LUXURY Việt Trì.
 Địa chỉ: 1289 Đại lộ Hùng Vương, Việt Trì, Phú Thọ.
 Hotline: 0775926666.
-Giờ mở cửa: 8h đến 21h.
+Giờ mở cửa: 7h30 đến 22h hàng ngày.
 Tư vấn online 24/24.
 Website: https://fujihealthcare.vn/
 
@@ -135,7 +173,7 @@ CHÍNH SÁCH GHẾ MASSAGE:
 - Bảo hành khung xương 12 năm.
 - Bảo hành động cơ và bo mạch 6 năm.
 - Bảo hành da 3 năm.
-- Bảo dưỡng miễn phí tại nhà 6 tháng/lần.
+- Bảo dưỡng miễn phí tại nhà 6 tháng/lần trong 3 năm.
 - Không tự cam kết hồ sơ trả góp được duyệt.
 - Không áp dụng nhầm bảo hành ghế massage cho máy chạy bộ.
 
@@ -641,7 +679,7 @@ async function askAI(sender, text) {
       },
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || "gpt-6-luna",
-        instructions: SYSTEM_PROMPT + PHOTO_RULES,
+        instructions: SYSTEM_PROMPT + PHOTO_RULES + V6_RULES + promoInstructions(),
         input,
         max_output_tokens: 500,
         store: false
@@ -835,6 +873,6 @@ app.post("/webhook", (req, res) => {
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log("FUJI AI Messenger started");
+  console.log("FUJI AI Messenger V6 started");
   loadPhotos();
 });
