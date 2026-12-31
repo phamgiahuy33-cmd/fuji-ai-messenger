@@ -43,7 +43,7 @@ const photoFiles = {
 const photos = new Map(Object.entries(photoFiles).map(([code,path])=>[code,[{path,url:'https://raw.githubusercontent.com/phamgiahuy33-cmd/fuji-catalog-images/main/'+encodeURIComponent(path)}]]));
 async function loadPhotos() { console.log('Direct photo catalog:',photos.size); }
 function blocked(id) { return paused.has(id) || (staffUntil.get(id)||0)>Date.now(); }
-const PHOTO_RULES = `\nBỔ SUNG: FUJI 989 giá 6,9 triệu, FUJI LUXURY giá 12,9 triệu; chưa xác nhận thông số hai mẫu này. Cuối mỗi câu trả lời thêm đúng một dòng kỹ thuật [[PHOTO:...]] chứa các mã cần gửi ảnh, phân cách bằng dấu phẩy. Mã hợp lệ: FJ-988, 989, , FJ-58, FJ-1165, FJ-1172, SAYURI, TAMA, SONIC WAVE, EMPIRE, KASHIMA, M19, M22 PLUS, MASTER PLUS, FJ-35, QUANTUM, LUXURY, GIFT. Khi hỏi giá, thông tin mẫu, gợi ý theo ngân sách hoặc so sánh, chọn đúng mẫu được tư vấn. Khi hỏi quà tặng chọn GIFT. Khi xin thêm ảnh dùng mẫu trong ngữ cảnh. Khi chỉ hỏi bảo hành, địa chỉ hoặc không liên quan, dùng [[PHOTO:]]. Không tự bịa ảnh hay thông số. Không nói đã gửi ảnh. QUY TẮC ƯU TIÊN CAO NHẤT: Messenger chỉ dùng văn bản thuần, tuyệt đối không dùng bảng, dấu |, markdown, tiêu đề # hay **. Khi khách yêu cầu bảng giá chung hoặc toàn bộ danh mục ghế, dùng [[PHOTO:CATALOG]]. Khi hỏi theo ngân sách, chọn tất cả mẫu phù hợp, không giới hạn 3 mẫu. Mã bổ sung: SUBAKI, M22, FJ-7900, FJ-788 (9,9 triệu, chưa có thông số), FJ-1126 và FJ-1127 (máy chạy bộ, mỗi mẫu 19 triệu), FUJI GYM (xe đạp tập 3,5 triệu). Khi hỏi danh mục máy chạy bộ chọn FJ-1126,FJ-1127; khi hỏi xe đạp chọn FUJI GYM. Không dùng CATALOG cho máy tập. Mỗi mẫu chỉ có một ảnh đại diện; nếu hỏi thêm ảnh, nói hiện chỉ có một ảnh đại diện. Giá mới này ưu tiên hơn mọi giá cũ. Khi có mã PHOTO, phần văn bản chỉ gồm lời tư vấn ngắn và câu hỏi tiếp theo, không lặp giá hoặc tên từng mẫu vì hệ thống sẽ tự gửi ảnh rồi tên và giá riêng từng mẫu. Nếu khách yêu cầu xem thêm ảnh hoặc hỏi quà, không cần báo lại giá. `;
+const PHOTO_RULES = `\nBỔ SUNG: FUJI 989 giá 6,9 triệu, FUJI LUXURY giá 12,9 triệu; chưa xác nhận thông số hai mẫu này. Cuối mỗi câu trả lời thêm đúng một dòng kỹ thuật [[PHOTO:...]] chứa các mã cần gửi ảnh, phân cách bằng dấu phẩy. Mã hợp lệ: FJ-988, 989, FJ-58, FJ-1165, FJ-1172, SAYURI, TAMA, SONIC WAVE, EMPIRE, KASHIMA, M19, M22 PLUS, MASTER PLUS, FJ-35, QUANTUM, LUXURY, GIFT. Khi hỏi giá, thông tin mẫu, gợi ý theo ngân sách hoặc so sánh, chọn đúng mẫu được tư vấn. Khi hỏi quà tặng chọn GIFT. Khi xin thêm ảnh dùng mẫu trong ngữ cảnh. Khi chỉ hỏi bảo hành, địa chỉ hoặc không liên quan, dùng [[PHOTO:]]. Không tự bịa ảnh hay thông số. Không nói đã gửi ảnh. QUY TẮC ƯU TIÊN CAO NHẤT: Messenger chỉ dùng văn bản thuần, tuyệt đối không dùng bảng, dấu |, markdown, tiêu đề # hay **. Khi khách yêu cầu bảng giá chung hoặc toàn bộ danh mục ghế, dùng [[PHOTO:CATALOG]]. Khi hỏi theo ngân sách, chọn tất cả mẫu phù hợp, không giới hạn 3 mẫu. Mã bổ sung: SUBAKI, M22, FJ-7900, FJ-788 (9,9 triệu, chưa có thông số), FJ-1126 và FJ-1127 (máy chạy bộ, mỗi mẫu 19 triệu), FUJI GYM (xe đạp tập 3,5 triệu). Khi hỏi danh mục máy chạy bộ chọn FJ-1126,FJ-1127; khi hỏi xe đạp chọn FUJI GYM. Không dùng CATALOG cho máy tập. Mỗi mẫu chỉ có một ảnh đại diện; nếu hỏi thêm ảnh, nói hiện chỉ có một ảnh đại diện. Giá mới này ưu tiên hơn mọi giá cũ. Khi có mã PHOTO, phần văn bản chỉ gồm lời tư vấn ngắn và câu hỏi tiếp theo, không lặp giá hoặc tên từng mẫu vì hệ thống sẽ tự gửi ảnh rồi tên và giá riêng từng mẫu. Nếu khách yêu cầu xem thêm ảnh hoặc hỏi quà, không cần báo lại giá. `;
 
 const chairPrices = {"989":"6.900.000","FJ-788":"9.900.000","LUXURY":"12.900.000","FJ-58":"15.500.000","FJ-1165":"17.000.000","FJ-1172":"17.500.000","SAYURI":"20.000.000","FJ-988":"20.000.000","TAMA":"22.000.000","SUBAKI":"22.000.000","SONIC WAVE":"25.000.000","EMPIRE":"25.000.000","KASHIMA":"30.000.000","M22":"31.000.000","M19":"32.000.000","M22 PLUS":"35.000.000","FJ-7900":"35.000.000","MASTER PLUS":"42.000.000","FJ-35":"45.000.000","QUANTUM":"75.000.000"};
 
@@ -86,21 +86,24 @@ Khi khách hỏi thông số, giá, quà, bảo hành, kích thước, tải tr�
 `;
 
 function catalogRequest(text) {
-  const t=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
-  return /bang\s*gia|bao\s*gia\s*(tat ca|toan bo|cac mau|cac san pham)|gia\s*(tat ca|toan bo|cac mau)/.test(t) && !/may chay|xe dap|duoi|tren|ngan sach|tam gia|tu\s*\d|\d\s*(trieu|tr)/.test(t) && !/fj[- ]?\d|sayuri|subaki|tama|sonic|empire|kashima|m22|m19|master|quantum|989/.test(t);
+  const t=smartNormalize(text);
+  return /bang gia|bao gia (tat ca|toan bo|cac mau|cac san pham)|gia (tat ca|toan bo|cac mau)|(?:gui|xem|cho xem) (?:het|tat ca|toan bo)|danh muc|co nhung (?:ghe|mau) nao|^bg[?! .]*$/.test(t) && !/may chay|xe dap|duoi|tren|ngan sach|tam gia|tu\s*\d|\d\s*(trieu|tr)/.test(t) && !modelCodes(t).length;
 }
 async function sendCatalog(sender) {
   await loadPhotos();
+  rememberModels(sender,Object.keys(chairPrices).sort((a,b)=>Number(chairPrices[a].replace(/\./g,''))-Number(chairPrices[b].replace(/\./g,''))));
   if(blocked(sender)) return;
-  await sendMessage(sender,'Dạ, em gửi anh/chị danh mục ghế massage và giá từng mẫu ạ.');
+  try { await sendMessage(sender,'Dạ, em gửi anh/chị danh mục ghế massage và giá từng mẫu ạ.'); } catch(e) { console.error('Catalog intro failed',e.message); }
   let state=sentPhotos.get(sender); if(!state){state=new Map();sentPhotos.set(sender,state);}
+  const missing=[];
   for(const code of Object.keys(chairPrices).sort((a,b)=>Number(chairPrices[a].replace(/\./g,''))-Number(chairPrices[b].replace(/\./g,'')))) {
     if(blocked(sender)) return;
     const f=(photos.get(code)||[])[0];
-    if(f) {try {await sendMessage(sender,null,f.url); const seen=state.get(code)||new Set();seen.add(f.path);state.set(code,seen);} catch(e){console.error('Catalog image',code,e.message); if(!blocked(sender)) await sendMessage(sender,'Dạ, ảnh '+code+' hiện chưa tải được ạ.');}}
+    if(f) {try {await sendMessage(sender,null,f.url); const seen=state.get(code)||new Set();seen.add(f.path);state.set(code,seen);} catch(e){console.error('Catalog image',code,e.message); }}
     if(blocked(sender)) return;
-    await sendMessage(sender,`FUJI ${code}\nGiá bán: ${chairPrices[code]}đ`);
+    if(!await sendPriceReliable(sender,code)) missing.push(code);
   }
+  if(missing.length&&!blocked(sender)) await sendMessage(sender,missing.map(c=>'FUJI '+c+': '+chairPrices[c]+'đ').join('\n'));
   if(!blocked(sender)) await sendMessage(sender,'Gói quà tặng tùy từng sản phẩm, trị giá lên tới 30 triệu đồng. Anh/chị đang tham khảo ghế cho bản thân hay bố mẹ ạ?');
   if(!blocked(sender)) await deliverPhotos(sender,['GIFT'],'');
 }
@@ -109,8 +112,8 @@ async function deliverPhotos(sender,codes,text) {
     if(blocked(sender)) return;
     const f=photos.get(code)?.[0];
     if(code==='GIFT' && sentPhotos.get(sender)?.has('GIFT') && !/quà|qua tang|gift/i.test(text)) continue;
-    if(f) { try {await sendMessage(sender,null,f.url); if(code==='GIFT'){let state=sentPhotos.get(sender);if(!state){state=new Map();sentPhotos.set(sender,state);}state.set('GIFT',new Set([f.path]));}} catch(e){console.error('Image send',code,e.message); if(!blocked(sender)) await sendMessage(sender,'Dạ, ảnh '+code+' hiện chưa tải được ạ.');} }
-    if(!blocked(sender) && allPrices[code]) await sendMessage(sender,`${code==='FUJI GYM'?'Xe đạp tập FUJI GYM': 'FUJI '+code}\nGiá bán: ${allPrices[code]}đ`);
+    if(f) { try {await sendMessage(sender,null,f.url); if(code==='GIFT'){let state=sentPhotos.get(sender);if(!state){state=new Map();sentPhotos.set(sender,state);}state.set('GIFT',new Set([f.path]));}} catch(e){console.error('Image send',code,e.message); } }
+    if(!blocked(sender) && allPrices[code] && !/^(?:gui|xem|cho xem) (?:them|lai) anh/.test(smartNormalize(text))) await sendPriceReliable(sender,code);
   }
 }
 
@@ -202,8 +205,8 @@ LX-1165 và FJ-1165 là cách gọi của cùng mẫu sản phẩm.
 AT-1172 và FJ-1172 là cách gọi của cùng mẫu sản phẩm.
 Ưu tiên sử dụng tên FJ-1165 và FJ-1172.
 
-Giá thấp nhất tham khảo từ 5,9 triệu.
-Chưa xác nhận mã ghế thấp nhất.
+Giá thấp nhất trong danh mục hiện hành là FUJI 989, 6,9 triệu; mức 5,9 triệu chưa có mã xác nhận.
+Mức 5,9 triệu chưa xác nhận mã và không thuộc danh mục hiện hành.
 Không tự gán mã sản phẩm cho mẫu giá 5,9 triệu.
 Giá cuối cùng và ưu đãi cụ thể do nhân viên xác nhận.
 
@@ -219,7 +222,7 @@ NGUYÊN TẮC LỰA CHỌN GHẾ:
 
 KIẾN THỨC SẢN PHẨM:
 
-FUJI FJ-998:
+FUJI FJ-788:
 Giá 9,9 triệu.
 Chủ động tra cứu thông số kỹ thuật chi tiết trên website chính hãng.
 Không tự suy diễn công nghệ hoặc tính năng.
@@ -639,7 +642,7 @@ app.use(express.json({
 }));
 
 app.get("/", (req, res) => {
-  res.send("FUJI AI Messenger V6.3 is running");
+  res.send("FUJI AI Messenger V6.4.3 SMART SALES is running");
 });
 
 app.get("/webhook", (req, res) => {
@@ -694,7 +697,7 @@ function fujiTechnicalRequest(text, messages) {
   const t=fujiNormalize(text);
   const technical=/(con\s*lan|robot|duong\s*ray|hanh\s*trinh|di\s*chuyen|co\s*dinh|may\s*(d|de|chieu|bai)\b|bao\s*nhieu\s*(d|de|chieu|bai)\b|\b[2-9]\s*d\b|so\s*d\b|tinh\s*nang|cong\s*nghe|thong\s*so|chuong\s*trinh|bai\s*(tap|massage|mat\s*xa)|tui\s*khi|nhiet|hong\s*ngoai|lam\s*am|keo\s*gian|body\s*scan|cam\s*bien|qu(et|et\s*co\s*the)|zero\s*(gravity|wall)|khong\s*trong\s*luc|kich\s*thuoc|tai\s*trong|can\s*nang\s*toi\s*da|cong\s*suat|tien\s*dien|ton\s*dien|dieu\s*khien|cuong\s*do|cap\s*do|legtech|healtech|touch\s*(pro|premium)|song\s*am|bluetooth|sac\s*khong\s*day|xuat\s*xu|chat\s*lieu|tieng\s*on|do\s*nghieng|mo\s*rong\s*chan|dai\s*bao\s*nhieu|bao\s*nhieu\s*cm|\bcm\b|khac\s*(gi|nhau)|so\s*sanh|loai\s*nao\s*tot\s*hon)/i;
   if(technical.test(t)) return true;
-  const model=/(\b(?:fj|at|lx)[\s-]*\d+\b|\b(?:m22|m19|988|989|998|1172|1165|7900|788|sayuri|subaki|tama|sonic(?:\s*wave)?|empire|emperi|kashima|master\s*plus|quantum|luxury)\b)/i;
+  const model=/(\b(?:fj|at|lx)[\s-]*\d+\b|\b(?:m22|m19|988|989|1172|1165|7900|788|sayuri|subaki|tama|sonic(?:\s*wave)?|empire|emperi|kashima|master\s*plus|quantum|luxury)\b)/i;
   if(/(thong\s*tin|dac\s*diem|chi\s*tiet|gioi\s*thieu|co\s*gi|nhu\s*the\s*nao|the\s*nao|hoat\s*dong|co\s*che|chay\s*doc|lan\s*doc|may\s*con|bao\s*nhieu\s*(con|robot|tui)|\b[23456789]\s*chieu\b|\bscan\b|\bsl\b|i[\s-]*open)/i.test(t)) return true;
   if(model.test(t) && /\b(co|duoc|khong|ko|k|gi|nao)\b/.test(t) && !/(gia|bao\s*hanh|tra\s*gop|qua\s*tang|uu\s*dai|giao\s*hang|ton\s*kho|con\s*hang|dat\s*coc)/.test(t)) return true;
   if(/(massage|mat\s*xa)\s*(chan|lung|co|vai|mong|dui|ban\s*chan|toan\s*than)|lan\s*(den|toi|xuong|len)|tu\s*(dau|co)\s*(den|toi)/.test(t)) return true;
@@ -715,7 +718,7 @@ async function fujiRequest(input, useWeb, webFailed=false, attempt=0) {
   const extra=useWeb ? '\nLượt này bắt buộc dùng web_search để đối chiếu câu hỏi kỹ thuật. Chỉ tìm dữ liệu kỹ thuật, không lấy giá/chính sách web. Đọc đúng trang chi tiết, đưa nguồn có thật.' : webFailed ? '\nTra cứu web không thành công trong lượt này. Chỉ trả lời dữ liệu nội bộ và dữ liệu dự phòng có căn cứ; không nói đã tra web, không tự bịa, không đẩy sang hotline.' : '';
   const payload={
     model:useWeb?(process.env.FUJI_WEB_MODEL||'gpt-6.2-sol'):(process.env.OPENAI_MODEL||'gpt-6-luna'),
-    instructions:SYSTEM_PROMPT+PHOTO_RULES+V6_RULES+promoInstructions()+FUJI_V63_RULES+extra,
+    instructions:SYSTEM_PROMPT+PHOTO_RULES+V6_RULES+promoInstructions()+FUJI_V63_RULES+SMART_RULES+extra,
     input, max_output_tokens:useWeb?3500:(attempt?3000:2000), store:false
   };
   if(useWeb) Object.assign(payload,{tools:[{type:'web_search',filters:{allowed_domains:['fujihealthcare.vn']},search_context_size:'medium'}],tool_choice:'required',max_tool_calls:4,reasoning:{effort:'low'}});
@@ -736,8 +739,9 @@ async function fujiRequest(input, useWeb, webFailed=false, attempt=0) {
 }
 async function askAI(sender,text,attempt=0) {
   const old=history.get(sender);
-  const messages=old&&Date.now()-old.time<3600000?old.messages:[];
-  const input=[...messages,{role:'user',content:text.slice(0,2000)}];
+  const messages=old&&Date.now()-old.time<30*86400000?old.messages:[];
+  const profile=profiles.get(sender)||{};
+  const input=[...messages,{role:'user',content:('Ngữ cảnh sản phẩm đã gửi: '+(profile.models||[]).join(', ')+'; đã có số: '+Boolean(profile.phone)+'\nTin khách: '+text).slice(0,3000)}];
   const useWeb=fujiTechnicalRequest(text,messages);
   let result;
   try {result=await fujiRequest(input,useWeb,false,attempt);} catch(e) {
@@ -753,7 +757,11 @@ async function askAI(sender,text,attempt=0) {
     }
   }
   const rawAnswer=result.rawAnswer;
-  const codes=[...new Set((rawAnswer.match(/\[\[PHOTO:([^\]]*)\]\]/i)?.[1]||'').split(',').map(x=>x.trim().toUpperCase()).filter(x=>x==='CATALOG'||photos.has(x)||Object.hasOwn(chairPrices,x)))];
+  let codes=[...new Set((rawAnswer.match(/\[\[PHOTO:([^\]]*)\]\]/i)?.[1]||'').split(',').map(x=>x.trim().toUpperCase()).filter(x=>x==='CATALOG'||photos.has(x)||Object.hasOwn(chairPrices,x)))];
+  const requested=modelCodes(text);
+  const plain=smartNormalize(text);
+  if(useWeb && !/\b(gia|bao gia|gui anh|xem anh|xem mau|hinh anh|so sanh)\b/.test(plain)) codes=[];
+  if(requested.length && !/goi y|mau khac|tu van|ngan sach/.test(plain)) codes=codes.filter(c=>requested.includes(c)||c==='GIFT'&&/qua/.test(plain));
   let answer=rawAnswer.replace(/\[\[PHOTO:[^\]]*\]\]/gi,'').trim();
   if(!answer) {
     if(!attempt && !blocked(sender)) return askAI(sender,text,1);
@@ -769,7 +777,7 @@ async function askAI(sender,text,attempt=0) {
     .replace(/[ \t]{2,}/g, ' ')
     .trim()
     .slice(0, 1900);
-  history.set(sender,{time:Date.now(),messages:[...input,{role:'assistant',content:answer}].slice(-8)});
+  history.set(sender,{time:Date.now(),messages:[...messages,{role:'user',content:text},{role:'assistant',content:answer}].slice(-32)});
   if(history.size>500) history.delete(history.keys().next().value);
   return {text:answer,codes};
 }
@@ -803,13 +811,13 @@ async function sendMessage(sender, text, imageUrl) {
 }
 
 function policyReply(text) {
-  const t = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+  const t = smartNormalize(text);
   const phone = ' Hotline: 0775 926 666 ạ.';
   const wantsPhone = /hotline|zalo|dia\s*chi|showroom\s*o\s*dau|so\s*(dien\s*thoai|dt)|sdt|lien\s*he|gap\s*(nhan\s*vien|nguoi\s*that)/.test(t);
   const replies = [];
-  if (/tra\s*gop|lai\s*suat|cccd|can cuoc/.test(t)) replies.push('Dạ, bên em hỗ trợ trả góp lãi suất 0% tùy hồ sơ. Thủ tục chỉ cần CCCD còn hiệu lực. Kỳ hạn và số tiền trả trước tùy mẫu ghế và nhu cầu của mình ạ.');
-  if (/dat\s*coc/.test(t)) replies.push('Dạ, tiền đặt cọc mua ghế thông thường là 3% giá ghế, phần còn lại thanh toán khi nhận hàng ạ.');
-  if (/bao\s*hanh|bao\s*duong/.test(t)) replies.push('Dạ, ghế massage được bảo hành khung xương 12 năm, mạch và động cơ 6 năm, da 3 năm; bảo dưỡng miễn phí 6 tháng/lần trong 3 năm.');
+  if (/tra\s*gop|lai\s*suat|cccd|can cuoc/.test(t)) replies.push('Dạ, bên em hỗ trợ trả góp lãi suất 0% tùy hồ sơ. Thủ tục chỉ cần CCCD còn hiệu lực. Anh/chị dự định trả trước bao nhiêu ạ?');
+  if (/dat\s*coc/.test(t) && !/tra\s*gop/.test(t)) replies.push('Dạ, tiền đặt cọc mua ghế thông thường là 3% giá ghế, phần còn lại thanh toán khi nhận hàng ạ.');
+  if (/bao\s*hanh|bao\s*duong/.test(t) && !/may chay|xe dap/.test(t) && !modelCodes(text).some(c=>Object.hasOwn(equipmentPrices,c))) replies.push('Dạ, ghế massage được bảo hành khung xương 12 năm, mạch và động cơ 6 năm, da 3 năm; bảo dưỡng miễn phí 6 tháng/lần trong 3 năm.');
   if (/sua\s*chua|thay\s*da|(?:\bhong\b(?!\s*ngoai))|bi loi/.test(t)) replies.push('Dạ, bên em nhận sửa ghế massage các hãng và máy chạy bộ, hỗ trợ kiểm tra tại nhà miễn phí trên toàn quốc. Thay da ghế từ 1–5 triệu tùy mẫu và chất liệu. Anh/chị cho em biết mẫu và tình trạng máy nhé.');
   if (/thu\s*cu|doi\s*moi|doi ghe cu/.test(t)) replies.push('Dạ, bên em thu cũ đổi mới ghế các hãng. Anh/chị cho em xin mẫu ghế, tình trạng hiện tại và số điện thoại để tư vấn mức thu đổi nhé.');
   if (/dia\s*chi|showroom o dau|mo cua|dong cua/.test(t)) replies.push('Dạ, showroom tại 1289 Đại lộ Hùng Vương, Việt Trì, Phú Thọ, mở cửa 7h30–22h hàng ngày. Maps: https://maps.app.goo.gl/bbXzDhJw5dtUK1xj6');
@@ -817,7 +825,7 @@ function policyReply(text) {
   return replies.length ? replies.join('\n') + (wantsPhone ? phone : '') : (wantsPhone ? 'Dạ, anh/chị có thể liên hệ FUJI Việt Trì qua' + phone : '');
 }
 
-async function handleMessage(sender, text) {
+async function legacyHandleMessage(sender, text) {
   if (blocked(sender)) return;
 
   if (/gap nhan vien|gap nguoi that|tat bot|khong nhan nua/.test(fujiNormalize(text))) {
@@ -839,7 +847,7 @@ async function handleMessage(sender, text) {
     if (/^(co )?tra gop (khong|ko|k)\??$/.test(normalized)) {
       answer = policyReply(text);
       const old = history.get(sender);
-      history.set(sender,{time:Date.now(),messages:[...(old && Date.now()-old.time<3600000 ? old.messages : []),{role:"user",content:text},{role:"assistant",content:answer}].slice(-8)});
+      history.set(sender,{time:Date.now(),messages:[...(old && Date.now()-old.time<30*86400000 ? old.messages : []),{role:"user",content:text},{role:"assistant",content:answer}].slice(-32)});
       if(history.size>500) history.delete(history.keys().next().value);
     } else answer = await askAI(sender, text);
   } catch (error) {
@@ -848,8 +856,8 @@ async function handleMessage(sender, text) {
   }
 
   if (!blocked(sender)) {
-    if (typeof answer !== "string" && answer.codes.includes("CATALOG")) { await sendCatalog(sender); return; }
-    if (typeof answer !== "string") await deliverPhotos(sender,answer.codes,text);
+    if (typeof answer !== "string" && answer.codes.includes("CATALOG")) { answer.codes=answer.codes.filter(c=>c!=="CATALOG"); }
+    if (typeof answer !== "string") { rememberModels(sender,answer.codes); await deliverPhotos(sender,answer.codes,text); }
     if (!blocked(sender)) {
       let reply = typeof answer === "string" ? answer : answer.text;
       if (reply.includes("|")) reply = reply.split("\n").filter(l=>!l.includes("|")).join("\n").trim();
@@ -902,15 +910,16 @@ app.post("/webhook", (req, res) => {
         if (String(sender)===PAGE_ID && customer && message.metadata!=="FUJI_AI" && String(message.app_id||"")!==ownApp) {
           const until=Number(event.timestamp)+3600000;
           if(until>Date.now()) staffUntil.set(customer,Math.max(staffUntil.get(customer)||0,until));
+          cancelFollowup(customer); saveSmart();
           console.log("Staff takeover received");
         }
         continue;
       }
       if (String(event.recipient?.id) !== PAGE_ID) continue;
-      if (!message.text || !message.mid) continue;
+      if ((!message.text && !message.attachments?.length) || !message.mid) continue;
 
       if (!event.timestamp ||
-          Date.now() - event.timestamp >= 86400000) {
+          Date.now() - event.timestamp >= 86400000 || Number(event.timestamp)>Date.now()+60000) {
         continue;
       }
 
@@ -922,8 +931,10 @@ app.post("/webhook", (req, res) => {
         processed.delete(processed.values().next().value);
       }
 
+      const incoming=message.text || "[Khách gửi ảnh hoặc tệp đính kèm chưa được phân tích]";
+      recordInbound(sender,incoming,Number(event.timestamp));
       const task = (queues.get(sender) || Promise.resolve())
-        .then(() => handleMessage(sender, message.text))
+        .then(() => handleMessage(sender, incoming))
         .catch(error => {
           console.error("Message error:", error.message);
         });
@@ -939,7 +950,37 @@ app.post("/webhook", (req, res) => {
   }
 });
 
+
+// V6.4 additive smart-sales layer. Single-instance persistent storage optional.
+const fs = require('fs');
+const path = require('path');
+const profiles = new Map();
+const spamState = new Map();
+const stateFile = process.env.FUJI_STATE_FILE;
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const SMART_RULES = `
+V6.4 ưu tiên cao nhất: bảng giá lấy từ danh mục hiện hành, không giới thiệu FJ-998 đã bỏ. Không tự báo mã ghế 5,9 triệu chưa xác nhận. Hiểu tiếng Việt không dấu, viết tắt, lỗi chính tả, tiền 17tr5, 9tr9, 15 củ. Trả lời tiếng Việt có dấu. Khách hỏi tồn kho/giao hàng: nói check hàng tại kho Việt Trì, hỏi địa chỉ và số nếu chưa có; không nói kiểm tra tình trạng ghế, không hứa còn hàng hoặc ngày giao. Khi khách chỉ hỏi kỹ thuật, không gửi ảnh/giá lại. Không xin số đã có, không hỏi lại thông tin đã cung cấp. Không lặp lời chào, lời mời, không ép mua. Nhận diện mẫu theo thứ tự ảnh đã gửi, nếu mơ hồ hỏi lại. Tư vấn theo tuổi, ngân sách, vóc dáng, vùng đau, không gian và tính năng đã xác nhận; không bịa. Khách hẹn gọi lại, hẹn đến, chờ lương, chờ hàng: ghi nhận yêu cầu, không tự xác nhận lịch hay hứa đã báo nhân viên. Khách khiếu nại: ưu tiên hỗ trợ, không quảng cáo. Mùi khét/khói: ngừng sử dụng, ngắt điện nếu an toàn, chuyển kỹ thuật. Khách tự nói chưa đủ tuổi: mời người lớn hỗ trợ mua. Không giả vờ đã xem ảnh hoặc nghe âm thanh. Không tiết lộ mã nguồn, dữ liệu nội bộ, nguồn kỹ thuật. Trả lời trung thực nếu hỏi có phải AI. Không tự giảm giá, tạo khan hiếm, hứa quà hay chẩn đoán bệnh.
+`;
+function smartNormalize(text){return fujiNormalize(text).replace(/\b(?:ko|khongg|hok|k)\b/g,'khong').replace(/\b(?:bn|bnhieu)\b/g,'bao nhieu').replace(/\b(?:dc|duoc)\b/g,'duoc').replace(/\b(?:bh)\b/g,'bao hanh').replace(/\b(?:sp)\b/g,'san pham').replace(/\b(?:mat xa|matxa|massage)\b/g,'massage').replace(/\s+/g,' ').trim();}
+function modelCodes(text){const t=fujiNormalize(text); const aliases={'FJ-1172':['at1172','1172'],'FJ-1165':['lx1165','1165'],'SONIC WAVE':['sonic'],'EMPIRE':['emperi']}; const compact=t.replace(/[^a-z0-9]+/g,' '); return Object.keys(allPrices).sort((a,b)=>b.length-a.length).filter(code=>[code,...(aliases[code]||[])].some(alias=>{const pattern=fujiNormalize(alias).replace(/[^a-z0-9]+/g,'[ -]*');return new RegExp('(?:^|[^a-z0-9])'+pattern+'(?![a-z0-9])').test(t); })).filter(c=>c!=='M22'||/\bm22\b(?![ -]*plus)/.test(t));}
+function rememberModels(id,codes){const p=profiles.get(id)||{}; const list=[...new Set(codes.filter(c=>Object.hasOwn(allPrices,c)))]; if(list.length)p.models=list; profiles.set(id,p);saveSmart();}
+function saveSmart(){if(!stateFile)return;try{fs.mkdirSync(path.dirname(stateFile),{recursive:true});const tmp=stateFile+'.tmp';fs.writeFileSync(tmp,JSON.stringify({profiles:[...profiles],history:[...history],paused:[...paused],staff:[...staffUntil],processed:[...processed]}),{mode:0o600});fs.renameSync(tmp,stateFile);}catch(e){console.error('FUJI state write failed',e.code);}}
+function loadSmart(){if(!stateFile)return;try{const d=JSON.parse(fs.readFileSync(stateFile,'utf8'));for(const [target,items] of [[profiles,d.profiles],[history,d.history],[staffUntil,d.staff]])for(const [k,v] of items||[])target.set(k,v);for(const [target,items] of [[paused,d.paused],[processed,d.processed]])for(const v of items||[])target.add(v);}catch(e){if(e.code!=='ENOENT')console.error('FUJI state load failed',e.code);}}
+function cancelFollowup(id){const p=profiles.get(id);if(p)p.due=0;}
+function recordInbound(id,text,ts){const p=profiles.get(id)||{};if(ts<(p.lastInbound||0))return;p.lastInbound=ts;p.due=0;p.lastText=text.slice(0,500);const t=smartNormalize(text);const phone=text.match(/(?:^|\D)(0[35789]\d{8})(?!\d)/);if(phone)p.phone=phone[1];if(/khong mua|khong quan tam|da mua|da chot|khieu nai|hoan tien|bao hanh|mui khet|khong nhan nua|hen|mai anh qua|cuoi tuan|nhan luong|bao anh khi|goi lai/.test(t))p.noFollow=true;else if(/muon mua|muon tu van|muon xem mau/.test(t))p.noFollow=false;profiles.set(id,p);saveSmart();}
+function vnHour(ts){return Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',hourCycle:'h23'}).format(new Date(ts)));}
+function allowedFollow(p,now){return p.due>0&&p.due<=now&&now-p.lastInbound<86400000&&now>=p.lastInbound&&vnHour(now)>=8&&vnHour(now)<22&&!p.noFollow;}
+let followRunning=false;
+async function runFollowups(){if(followRunning||process.env.FUJI_FOLLOWUP_ENABLED!=='true')return;followRunning=true;try{for(const [id,p] of profiles){const now=Date.now();if(p.due&&now-p.lastInbound>=86400000){p.due=0;continue;}if(!allowedFollow(p,now)||blocked(id)||queues.has(id))continue;p.due=0;saveSmart();try{const model=p.models?.length===1?p.models[0]:null;await sendMessage(id,model?'Dạ, anh/chị còn cần em tư vấn thêm về mẫu '+model+' không ạ?':'Dạ, anh/chị còn cần em hỗ trợ lựa chọn ghế phù hợp với nhu cầu của mình không ạ?');}catch(e){console.error('Followup failed',e.message);}}}finally{saveSmart();followRunning=false;}}
+async function sendPriceReliable(id,code){for(let i=0;i<2;i++){if(blocked(id))return;try{await sendMessage(id,`FUJI ${code}\nGiá bán: ${allPrices[code]}đ`);return true;}catch(e){console.error('Catalog price failed',code,e.message);if(i===0)await sleep(500);}}return false;}
+function purePrice(t,code){const aliases=[code,...({'FJ-1172':['AT-1172','1172'],'FJ-1165':['LX-1165','1165'],'SONIC WAVE':['SONIC'],'EMPIRE':['EMPERI']}[code]||[])];return aliases.some(a=>{const m=fujiNormalize(a).replace(/[^a-z0-9]+/g,'[ -]*');return new RegExp('^(?:gia|bao gia)(?: cua)? (?:fuji )?'+m+'(?: bao nhieu(?: tien)?| bao nhieu a| a| e| em)?[?! .]*$').test(t);});}
+function pureBudget(t){return /^(?:(?:ghe(?: massage)?|mau|co ghe|co mau|xem ghe|gui mau) )?(?:duoi|toi da|khong qua|tren|tu|tam|khoang) \d+(?:[,.]\d+)?\s*(?:trieu|tr|cu)\s*\d?(?: co mau nao| co ghe nao| khong| a)?[?! .]*$/.test(t);}
+function budgetCodes(text){const t=smartNormalize(text);const m=t.match(/(?:duoi|toi da|khong qua|tren|tu|tam|khoang)\s*(\d+)(?:[,.](\d+))?\s*(?:trieu|tr|cu)\s*(\d)?/);if(!m)return null;const v=Number(m[1]+(m[2]?'.'+m[2]:m[3]?'.'+m[3]:''))*1e6;const n=c=>Number(chairPrices[c].replace(/\./g,''));return Object.keys(chairPrices).filter(c=>m[0].startsWith('duoi')?n(c)<v:/^(toi da|khong qua)/.test(m[0])?n(c)<=v:m[0].startsWith('tren')?n(c)>v:m[0].startsWith('tu')?n(c)>=v:Math.abs(n(c)-v)<=v*.15);}
+async function handleMessage(id,text){if(blocked(id))return;const t=smartNormalize(text);const p=profiles.get(id)||{};profiles.set(id,p);const now=Date.now();let spam=spamState.get(id)||{items:[],until:0};spam.items=spam.items.filter(x=>now-x.time<60000);const duplicate=spam.items.filter(x=>x.t===t).length;spam.items.push({t,time:now});spamState.set(id,spam);if(duplicate>=2){cancelFollowup(id);saveSmart();return;}const stamp=p.lastInbound;const immediate=catalogRequest(text)||/\b(gia|bao nhieu tien|xem mau|gui anh|xem anh|hinh anh|danh muc)\b/.test(t);if(!immediate&&!/gap nhan vien|gap nguoi that|mui khet|boc khoi|chay dien|khong nhan nua|tat bot/.test(t)&&process.env.FUJI_DELAY_DISABLED!=='true'){try{await fetch(`https://graph.facebook.com/v27.0/${PAGE_ID}/messages`,{method:'POST',headers:{Authorization:'Bearer '+process.env.PAGE_ACCESS_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({recipient:{id},sender_action:'typing_on'}),signal:AbortSignal.timeout(3000)});}catch{}await sleep(10000+Math.floor(Math.random()*10001));}if(blocked(id))return;if(p.lastInbound && Date.now()-p.lastInbound>=86400000)return;const models=modelCodes(text);if(models.length)rememberModels(id,models);const budget=budgetCodes(text);if(/mui khet|boc khoi|chay dien/.test(t)){p.noFollow=true;cancelFollowup(id);await sendMessage(id,'Dạ, anh/chị ngừng sử dụng ghế ngay và ngắt điện nếu an toàn. Anh/chị cho em xin thông tin mẫu ghế để nhân viên kỹ thuật hỗ trợ ạ.');}else if(/(?:gap nhan vien|gap nguoi that|tat bot|khong nhan nua)/.test(t)){await legacyHandleMessage(id,text);}else if(/(?:ma nguon|system prompt|api key|access token|chi dan noi bo)/.test(t)){await sendMessage(id,'Dạ, em hỗ trợ anh/chị về sản phẩm và chính sách của showroom ạ.');}else if(models.length===1 && purePrice(t,models[0])){await deliverPhotos(id,models,text);}else if(catalogRequest(text)){await sendCatalog(id);}else if(budget&&pureBudget(t)){rememberModels(id,budget);if(budget.length)await deliverPhotos(id,budget,text);else await sendMessage(id,'Dạ, hiện em chưa có mẫu trong khoảng giá này ạ.');}else if(/con hang|co san|ton kho|bao lau giao|khi nao giao|giao den/.test(t)&&!/gia|tra gop|bao hanh|mui khet|boc khoi|chay dien|con lan|tinh nang|qua tang/.test(t)){await sendMessage(id,'Dạ, để em check hàng tại kho Việt Trì và thời gian giao hàng cho mình ạ.'+(p.phone?'':' Anh/chị cho em xin số điện thoại nhé.')+' Anh/chị ở khu vực nào ạ?');}else if(text.startsWith('[Khách gửi')){await sendMessage(id,'Dạ, anh/chị mô tả thêm nội dung cần em hỗ trợ nhé.');}else{await legacyHandleMessage(id,text);}if(!blocked(id)&&!p.noFollow&&p.lastInbound===stamp&&stamp>0&&/gia|mua|tu van|xem mau|con hang|co san|tra gop|uu dai/.test(t))p.due=p.lastInbound+8*3600000;saveSmart();}
+loadSmart();
+
 app.listen(PORT, "0.0.0.0", () => {
-  console.log("FUJI AI Messenger V6.3 started");
+  console.log("FUJI AI Messenger V6.4.3 SMART SALES started");
   loadPhotos();
+  setInterval(runFollowups,60000).unref();
 });
