@@ -37,14 +37,16 @@ const photoFiles = {
   "FJ-988": "IMG_0278.JPG",
   "SUBAKI": "IMG_0281.jpeg",
   "FJ-35": "IMG_0299.jpeg",
-  "FJ-998": "fj-998.jpg",
+ 
   "FUJI GYM": "fuji-gym.jpg"
 };
 const photos = new Map(Object.entries(photoFiles).map(([code,path])=>[code,[{path,url:'https://raw.githubusercontent.com/phamgiahuy33-cmd/fuji-catalog-images/main/'+encodeURIComponent(path)}]]));
 async function loadPhotos() { console.log('Direct photo catalog:',photos.size); }
 function blocked(id) { return paused.has(id) || (staffUntil.get(id)||0)>Date.now(); }
-const PHOTO_RULES = `\nBỔ SUNG: FUJI 989 giá 6,9 triệu, FUJI LUXURY giá 12,9 triệu; chưa xác nhận thông số hai mẫu này. Cuối mỗi câu trả lời thêm đúng một dòng kỹ thuật [[PHOTO:...]] chứa các mã cần gửi ảnh, phân cách bằng dấu phẩy. Mã hợp lệ: FJ-988, 989, FJ-998, FJ-58, FJ-1165, FJ-1172, SAYURI, TAMA, SONIC WAVE, EMPIRE, KASHIMA, M19, M22 PLUS, MASTER PLUS, FJ-35, QUANTUM, LUXURY, GIFT. Khi hỏi giá, thông tin mẫu, gợi ý theo ngân sách hoặc so sánh, chọn đúng mẫu được tư vấn. Khi hỏi quà tặng chọn GIFT. Khi xin thêm ảnh dùng mẫu trong ngữ cảnh. Khi chỉ hỏi bảo hành, địa chỉ hoặc không liên quan, dùng [[PHOTO:]]. Không tự bịa ảnh hay thông số. Không nói đã gửi ảnh. QUY TẮC ƯU TIÊN CAO NHẤT: Messenger chỉ dùng văn bản thuần, tuyệt đối không dùng bảng, dấu |, markdown, tiêu đề # hay **. Khi khách yêu cầu bảng giá chung hoặc toàn bộ danh mục ghế, dùng [[PHOTO:CATALOG]]. Khi hỏi theo ngân sách, chọn tất cả mẫu phù hợp, không giới hạn 3 mẫu. Mã bổ sung: SUBAKI, M22, FJ-7900, FJ-788 (9,9 triệu, chưa có thông số), FJ-1126 và FJ-1127 (máy chạy bộ, mỗi mẫu 19 triệu), FUJI GYM (xe đạp tập 3,5 triệu). Khi hỏi danh mục máy chạy bộ chọn FJ-1126,FJ-1127; khi hỏi xe đạp chọn FUJI GYM. Không dùng CATALOG cho máy tập. Mỗi mẫu chỉ có một ảnh đại diện; nếu hỏi thêm ảnh, nói hiện chỉ có một ảnh đại diện. Giá mới này ưu tiên hơn mọi giá cũ. Khi có mã PHOTO, phần văn bản chỉ gồm lời tư vấn ngắn và câu hỏi tiếp theo, không lặp giá hoặc tên từng mẫu vì hệ thống sẽ tự gửi ảnh rồi tên và giá riêng từng mẫu. Nếu khách yêu cầu xem thêm ảnh hoặc hỏi quà, không cần báo lại giá. `;
-const chairPrices = {"989":"6.900.000", "FJ-998":"9.900.000", "FJ-788":"9.900.000", "LUXURY":"12.900.000", "FJ-58":"15.500.000", "FJ-1165":"17.000.000", "FJ-1172":"17.500.000", "SAYURI":"20.000.000", "FJ-988":"20.000.000", "TAMA":"22.000.000", "SUBAKI":"22.000.000", "SONIC WAVE":"25.000.000", "EMPIRE":"25.000.000", "KASHIMA":"30.000.000", "M22":"31.000.000", "M19":"32.000.000", "M22 PLUS":"35.000.000", "FJ-7900":"35.000.000", "MASTER PLUS":"42.000.000", "FJ-35":"45.000.000", "QUANTUM":"75.000.000"};
+const PHOTO_RULES = `\nBỔ SUNG: FUJI 989 giá 6,9 triệu, FUJI LUXURY giá 12,9 triệu; chưa xác nhận thông số hai mẫu này. Cuối mỗi câu trả lời thêm đúng một dòng kỹ thuật [[PHOTO:...]] chứa các mã cần gửi ảnh, phân cách bằng dấu phẩy. Mã hợp lệ: FJ-988, 989, , FJ-58, FJ-1165, FJ-1172, SAYURI, TAMA, SONIC WAVE, EMPIRE, KASHIMA, M19, M22 PLUS, MASTER PLUS, FJ-35, QUANTUM, LUXURY, GIFT. Khi hỏi giá, thông tin mẫu, gợi ý theo ngân sách hoặc so sánh, chọn đúng mẫu được tư vấn. Khi hỏi quà tặng chọn GIFT. Khi xin thêm ảnh dùng mẫu trong ngữ cảnh. Khi chỉ hỏi bảo hành, địa chỉ hoặc không liên quan, dùng [[PHOTO:]]. Không tự bịa ảnh hay thông số. Không nói đã gửi ảnh. QUY TẮC ƯU TIÊN CAO NHẤT: Messenger chỉ dùng văn bản thuần, tuyệt đối không dùng bảng, dấu |, markdown, tiêu đề # hay **. Khi khách yêu cầu bảng giá chung hoặc toàn bộ danh mục ghế, dùng [[PHOTO:CATALOG]]. Khi hỏi theo ngân sách, chọn tất cả mẫu phù hợp, không giới hạn 3 mẫu. Mã bổ sung: SUBAKI, M22, FJ-7900, FJ-788 (9,9 triệu, chưa có thông số), FJ-1126 và FJ-1127 (máy chạy bộ, mỗi mẫu 19 triệu), FUJI GYM (xe đạp tập 3,5 triệu). Khi hỏi danh mục máy chạy bộ chọn FJ-1126,FJ-1127; khi hỏi xe đạp chọn FUJI GYM. Không dùng CATALOG cho máy tập. Mỗi mẫu chỉ có một ảnh đại diện; nếu hỏi thêm ảnh, nói hiện chỉ có một ảnh đại diện. Giá mới này ưu tiên hơn mọi giá cũ. Khi có mã PHOTO, phần văn bản chỉ gồm lời tư vấn ngắn và câu hỏi tiếp theo, không lặp giá hoặc tên từng mẫu vì hệ thống sẽ tự gửi ảnh rồi tên và giá riêng từng mẫu. Nếu khách yêu cầu xem thêm ảnh hoặc hỏi quà, không cần báo lại giá. `;
+
+const chairPrices = {"989":"6.900.000","FJ-788":"9.900.000","LUXURY":"12.900.000","FJ-58":"15.500.000","FJ-1165":"17.000.000","FJ-1172":"17.500.000","SAYURI":"20.000.000","FJ-988":"20.000.000","TAMA":"22.000.000","SUBAKI":"22.000.000","SONIC WAVE":"25.000.000","EMPIRE":"25.000.000","KASHIMA":"30.000.000","M22":"31.000.000","M19":"32.000.000","M22 PLUS":"35.000.000","FJ-7900":"35.000.000","MASTER PLUS":"42.000.000","FJ-35":"45.000.000","QUANTUM":"75.000.000"};
+
 const equipmentPrices = {"FJ-1126":"19.000.000","FJ-1127":"19.000.000","FUJI GYM":"3.500.000"};
 const allPrices = {...chairPrices,...equipmentPrices};
 
@@ -178,7 +180,6 @@ CHÍNH SÁCH GHẾ MASSAGE:
 - Không áp dụng nhầm bảo hành ghế massage cho máy chạy bộ.
 
 BẢNG GIÁ GHẾ MASSAGE:
-FUJI FJ-998: 9.900.000đ.
 FUJI FJ-58: 15.500.000đ.
 FUJI FJ-1165: 17.000.000đ.
 FUJI FJ-1172: 17.500.000đ.
@@ -667,6 +668,8 @@ Phân biệt tên công nghệ robot (Fuji Touch, Pro, Premium), số D, số đ
 
 
 QUY TẮC BẮT BUỘC VỀ CÁCH TRẢ LỜI: Áp dụng cho tất cả sản phẩm và mọi thông số kỹ thuật. Khách hỏi gì trả lời đúng trọng tâm câu hỏi đó, ngắn gọn, tự nhiên như nhân viên bán hàng chuyên nghiệp. Ví dụ khách hỏi FJ-58 con lăn mấy D, chỉ trả lời: Dạ, FJ-58 sử dụng con lăn 4D ạ. Khách hỏi con lăn cố định hay di chuyển thì chỉ trả lời loại con lăn tương ứng. Không tự bổ sung các tính năng ngoài câu hỏi. Chủ động tra cứu và đối chiếu thông số nhưng không nhắc đến website công bố, hãng công bố, showroom xác nhận hay dữ liệu nội bộ. Không đính kèm nguồn hoặc đường dẫn trừ khi khách yêu cầu. Không tự động gửi lại ảnh, giá bán, hotline hoặc hỏi thêm khi khách chỉ hỏi một thông số kỹ thuật. Chỉ tư vấn chuyên sâu khi khách có nhu cầu. Không bịa thông số. Quy tắc này ưu tiên hơn mọi quy tắc trình bày cũ mâu thuẫn.
+
+QUY TẮC TƯ VẤN TRẢ GÓP: Khi khách hỏi về trả góp 0%, trả lời ngắn gọn về chính sách trả góp và hỏi khách dự định trả trước bao nhiêu. Tuyệt đối không nhắc khoản đặt cọc 3% trong nội dung tư vấn trả góp. Chỉ đề cập chính sách đặt cọc khi khách hỏi về đặt cọc mua hàng.
 
 NGUYÊN TẮC BẮT BUỘC: Tất cả mã nguồn, nguồn tham khảo, tài liệu kỹ thuật, dữ liệu website và thông tin nội bộ chỉ dành cho AI tham khảo để tư vấn khách hàng. Tuyệt đối không được gửi, trích dẫn hoặc hiển thị bất kỳ nguồn tham khảo nào trong tin nhắn gửi khách. Chỉ trả lời nội dung khách hỏi bằng ngôn ngữ tự nhiên, ngắn gọn, chính xác và chuyên nghiệp. Áp dụng cho 100% câu trả lời, không có ngoại lệ.
 
